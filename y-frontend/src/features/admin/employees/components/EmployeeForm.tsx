@@ -118,9 +118,21 @@ export function EmployeeForm({
     }
 
     const originalSalary = originalSalaryRef.current;
-    const nextSalary = String(values.monthlySalary ?? "").trim();
-    const earlierSalary =
+    let nextSalary = String(values.monthlySalary ?? "").trim();
+    let earlierSalary =
       String(values.earlierMonthlySalary ?? "").trim() || originalSalary;
+    // If the raised amount was typed into "salary before this date" and Monthly
+    // salary was left unchanged, swap so history is not stored inverted.
+    if (
+      Number(nextSalary) === Number(originalSalary) &&
+      Number(earlierSalary) > Number(nextSalary)
+    ) {
+      const raisedTo = earlierSalary;
+      earlierSalary = nextSalary;
+      nextSalary = raisedTo;
+      form.setValue("monthlySalary", nextSalary, { shouldDirty: true });
+      form.setValue("earlierMonthlySalary", earlierSalary, { shouldDirty: true });
+    }
     const salaryChanged = Number(nextSalary) !== Number(originalSalary);
     const historyCorrection =
       String(earlierSalary).trim() !== "" &&
@@ -147,6 +159,7 @@ export function EmployeeForm({
 
     onSubmit({
       ...values,
+      monthlySalary: nextSalary,
       earlierMonthlySalary: earlierSalary,
       salaryEffectiveDate: needsEffectiveDate
         ? effectiveDate || todayIsoDate()

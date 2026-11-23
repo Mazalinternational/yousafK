@@ -115,9 +115,36 @@ async function syncCurrentSalaryFromLatestRevision(
   `);
 }
 
+async function replaceSalaryRevisionTimeline(
+  db: SqlClient,
+  employeeId: bigint,
+  revisions: Array<{ effectiveDate: string; monthlySalary: Prisma.Decimal }>,
+) {
+  await db.$executeRaw(Prisma.sql`
+    DELETE FROM "employee_salary_revisions"
+    WHERE "employee_id" = ${employeeId}
+  `);
+
+  for (const revision of revisions) {
+    await upsertSalaryRevision(
+      db,
+      employeeId,
+      revision.effectiveDate,
+      revision.monthlySalary,
+    );
+  }
+
+  await syncCurrentSalaryFromLatestRevision(db, employeeId);
+}
+
 /**
  * Keep salary history so a raise/cut starts on the chosen date.
  * Months/days before that date keep the previous rate.
+ *
+ * Important: replace the whole revision timeline for the change. Leaving
+ * older "attempt" rows after the raise date used to override the new rate
+ * (and sync current salary from the latest stale row), which made
+ * Remaining Salary (Hire → Now) look like the new salary applied from hire.
  */
 export async function syncEmployeeSalaryHistory(
   db: SqlClient,
@@ -153,20 +180,37 @@ export async function syncEmployeeSalaryHistory(
     employeeId,
   ]);
   const revisions = revisionsByEmployee.get(String(employeeId)) ?? [];
-  const salaryChanged = !params.newSalary.equals(params.storedSalary);
-  const earlier = params.earlierMonthlySalary ?? null;
+  let nextSalary = params.newSalary;
+  let earlier = params.earlierMonthlySalary ?? null;
+  const salaryChanged = !nextSalary.equals(params.storedSalary);
   const joinRevision = revisions.find(
     (revision) => revision.effectiveDate === joinDate,
   );
   const joinAmount = joinRevision?.monthlySalary ?? params.storedSalary;
+
+  // Footgun: user types the raised amount into "salary before this date" and
+  // leaves Monthly salary unchanged. That used to store an inverted timeline
+  // (new rate from hire, old rate from the chosen date) and inflate
+  // Total Salary (Hire → Now). Detect and swap.
+  if (
+    !salaryChanged &&
+    earlier != null &&
+    earlier.greaterThan(nextSalary) &&
+    earlier.greaterThan(params.storedSalary)
+  ) {
+    nextSalary = earlier;
+    earlier = params.storedSalary;
+  }
+
   const previousRate = earlier ?? params.storedSalary;
   const needsHistoryCorrection =
     earlier != null && !earlier.equals(joinAmount);
 
-  if (!salaryChanged && !needsHistoryCorrection) {
+  if (!salaryChanged && !needsHistoryCorrection && nextSalary.equals(params.newSalary)) {
     if (revisions.length === 0) {
-      await upsertSalaryRevision(db, employeeId, joinDate, params.newSalary);
-      await syncCurrentSalaryFromLatestRevision(db, employeeId);
+      await replaceSalaryRevisionTimeline(db, employeeId, [
+        { effectiveDate: joinDate, monthlySalary: nextSalary },
+      ]);
     }
     return;
   }
@@ -183,14 +227,16 @@ export async function syncEmployeeSalaryHistory(
 
   // Raise/cut from hire day: only one rate exists.
   if (appliesFrom === joinDate) {
-    await upsertSalaryRevision(db, employeeId, joinDate, params.newSalary);
-    await syncCurrentSalaryFromLatestRevision(db, employeeId);
+    await replaceSalaryRevisionTimeline(db, employeeId, [
+      { effectiveDate: joinDate, monthlySalary: nextSalary },
+    ]);
     return;
   }
 
-  // Keep the old rate from hire until the day before the change, then apply
-  // the new rate from the chosen date forward.
-  await upsertSalaryRevision(db, employeeId, joinDate, previousRate);
-  await upsertSalaryRevision(db, employeeId, appliesFrom, params.newSalary);
-  await syncCurrentSalaryFromLatestRevision(db, employeeId);
+  // Two-point timeline: earlier rate from hire, new rate from appliesFrom.
+  // Drop every other revision so later stale rows cannot undo the raise.
+  await replaceSalaryRevisionTimeline(db, employeeId, [
+    { effectiveDate: joinDate, monthlySalary: previousRate },
+    { effectiveDate: appliesFrom, monthlySalary: nextSalary },
+  ]);
 }

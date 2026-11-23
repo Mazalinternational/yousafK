@@ -86,4 +86,30 @@ describe('calculatePayableForShamsiMonth salary revisions', () => {
 
     expect(onlyRaiseRevision.baseSalary.toFixed(2)).toBe('10000.00');
   });
+
+  it('must not let a later stale revision undo a raise within the raise month', () => {
+    const staleLaterSameMonth = shamsiToGregorian(1405, 3, 20);
+    const broken = calculatePayableForShamsiMonth(
+      new Prisma.Decimal(12000),
+      joinDate,
+      raiseDate,
+      new Prisma.Decimal(0),
+      endOfThirdMonth,
+      null,
+      [
+        { monthlySalary: '10000', effectiveDate: joinDate },
+        { monthlySalary: '12000', effectiveDate: raiseDate },
+        // Stale edit row after the raise date — sync must delete these.
+        { monthlySalary: '10000', effectiveDate: staleLaterSameMonth },
+      ],
+    );
+    const expectedBroken = new Prisma.Decimal(12000)
+      .mul(19)
+      .div(31)
+      .plus(new Prisma.Decimal(10000).mul(12).div(31))
+      .toDecimalPlaces(2);
+
+    expect(broken.baseSalary.toFixed(2)).toBe(expectedBroken.toFixed(2));
+    expect(broken.baseSalary.toFixed(2)).not.toBe('12000.00');
+  });
 });
