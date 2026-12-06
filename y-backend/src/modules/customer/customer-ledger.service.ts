@@ -1884,6 +1884,230 @@ export class CustomerLedgerService {
     );
   }
 
+  async getSeasonDuesSummary(seasonId?: string) {
+    let resolvedSeasonId = seasonId?.trim();
+
+    if (!resolvedSeasonId) {
+      const activeSeason = await this.seasonService.getActiveSeasonOrThrow();
+      resolvedSeasonId = activeSeason.id;
+    }
+
+    const [farmerEntries, riceSales, riceWarehouseRows, paddyWarehouseRows] =
+      await Promise.all([
+        this.customerLedgerEntryModel.findMany({
+          where: {
+            entryType: { in: ['farmer_obligation', 'farmer_rice_return'] },
+            customer: { seasonId: resolvedSeasonId, type: 'paddy_farmer' },
+          },
+          select: {
+            entryType: true,
+            riceVariety: true,
+            riceQuantity: true,
+            unit: true,
+            riceStockFulfilledAt: true,
+            customer: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        }),
+        this.prisma.riceSale.findMany({
+          where: {
+            seasonId: resolvedSeasonId,
+            remainingAmount: { gt: 0 },
+          },
+          select: {
+            remainingAmount: true,
+            buyerCustomerId: true,
+            buyerCustomer: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        }),
+        this.riceWarehouseModel.findMany({
+          where: {
+            seasonId: resolvedSeasonId,
+            remainingAmount: { gt: 0 },
+          },
+          select: {
+            remainingAmount: true,
+            ownerName: true,
+            customerId: true,
+            customer: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        }),
+        this.companyOwnedPaddyWarehouseModel.findMany({
+          where: {
+            seasonId: resolvedSeasonId,
+            remainingAmount: { gt: 0 },
+          },
+          select: {
+            remainingAmount: true,
+            ownerName: true,
+          },
+        }),
+      ]);
+
+    type FarmerBucket = {
+      customerId: string;
+      customerName: string;
+      obligationKg: Prisma.Decimal;
+      returnedKg: Prisma.Decimal;
+    };
+
+    const farmerBuckets = new Map<string, FarmerBucket>();
+
+    for (const entry of farmerEntries) {
+      const customerId = entry.customer?.id ? String(entry.customer.id) : '';
+      const customerName = entry.customer?.name?.trim() || 'Unknown farmer';
+      if (!customerId || entry.riceQuantity === null) {
+        continue;
+      }
+
+      if (!farmerBuckets.has(customerId)) {
+        farmerBuckets.set(customerId, {
+          customerId,
+          customerName,
+          obligationKg: new Prisma.Decimal(0),
+          returnedKg: new Prisma.Decimal(0),
+        });
+      }
+
+      const bucket = farmerBuckets.get(customerId)!;
+      const kg = toKilograms(
+        new Prisma.Decimal(entry.riceQuantity),
+        entry.unit ?? undefined,
+      );
+
+      if (entry.entryType === 'farmer_obligation') {
+        bucket.obligationKg = bucket.obligationKg.plus(kg);
+        continue;
+      }
+
+      if (entry.entryType === 'farmer_rice_return' && entry.riceStockFulfilledAt) {
+        bucket.returnedKg = bucket.returnedKg.plus(kg);
+      }
+    }
+
+    const riceDueByFarmer = Array.from(farmerBuckets.values())
+      .map((bucket) => {
+        const toIssueKg = Prisma.Decimal.max(
+          bucket.obligationKg.minus(bucket.returnedKg),
+          0,
+        );
+        return {
+          customerId: bucket.customerId,
+          customerName: bucket.customerName,
+          obligationKg: bucket.obligationKg.toFixed(2),
+          returnedKg: bucket.returnedKg.toFixed(2),
+          toIssueKg: toIssueKg.toFixed(2),
+        };
+      })
+      .filter((row) => Number(row.toIssueKg) > 0)
+      .sort((left, right) => Number(right.toIssueKg) - Number(left.toIssueKg));
+
+    type MoneyBucket = {
+      key: string;
+      customerId: string | null;
+      customerName: string;
+      remainingAmount: Prisma.Decimal;
+    };
+
+    const buyerBuckets = new Map<string, MoneyBucket>();
+    for (const sale of riceSales) {
+      const customerId = sale.buyerCustomer?.id
+        ? String(sale.buyerCustomer.id)
+        : sale.buyerCustomerId
+          ? String(sale.buyerCustomerId)
+          : null;
+      const customerName =
+        sale.buyerCustomer?.name?.trim() || 'Unknown buyer';
+      const key = customerId ?? `name:${customerName}`;
+      if (!buyerBuckets.has(key)) {
+        buyerBuckets.set(key, {
+          key,
+          customerId,
+          customerName,
+          remainingAmount: new Prisma.Decimal(0),
+        });
+      }
+      buyerBuckets.get(key)!.remainingAmount = buyerBuckets
+        .get(key)!
+        .remainingAmount.plus(new Prisma.Decimal(sale.remainingAmount));
+    }
+
+    const riceWarehouseBuckets = new Map<string, MoneyBucket>();
+    for (const row of riceWarehouseRows) {
+      const customerId = row.customer?.id
+        ? String(row.customer.id)
+        : row.customerId
+          ? String(row.customerId)
+          : null;
+      const customerName =
+        row.customer?.name?.trim() || row.ownerName?.trim() || 'Unknown seller';
+      const key = customerId ?? `name:${customerName}`;
+      if (!riceWarehouseBuckets.has(key)) {
+        riceWarehouseBuckets.set(key, {
+          key,
+          customerId,
+          customerName,
+          remainingAmount: new Prisma.Decimal(0),
+        });
+      }
+      riceWarehouseBuckets.get(key)!.remainingAmount = riceWarehouseBuckets
+        .get(key)!
+        .remainingAmount.plus(new Prisma.Decimal(row.remainingAmount));
+    }
+
+    const paddyBuckets = new Map<string, MoneyBucket>();
+    for (const row of paddyWarehouseRows) {
+      const customerName = row.ownerName?.trim() || 'Unknown seller';
+      const key = `name:${customerName}`;
+      if (!paddyBuckets.has(key)) {
+        paddyBuckets.set(key, {
+          key,
+          customerId: null,
+          customerName,
+          remainingAmount: new Prisma.Decimal(0),
+        });
+      }
+      paddyBuckets.get(key)!.remainingAmount = paddyBuckets
+        .get(key)!
+        .remainingAmount.plus(new Prisma.Decimal(row.remainingAmount));
+    }
+
+    const mapMoneyRows = (buckets: Map<string, MoneyBucket>) =>
+      Array.from(buckets.values())
+        .map((bucket) => ({
+          customerId: bucket.customerId,
+          customerName: bucket.customerName,
+          remainingAmount: bucket.remainingAmount.toFixed(2),
+        }))
+        .filter((row) => Number(row.remainingAmount) > 0)
+        .sort(
+          (left, right) =>
+            Number(right.remainingAmount) - Number(left.remainingAmount),
+        );
+
+    return {
+      seasonId: resolvedSeasonId,
+      riceDueByFarmer,
+      buyerSalesDueByCustomer: mapMoneyRows(buyerBuckets),
+      riceWarehouseDueByCustomer: mapMoneyRows(riceWarehouseBuckets),
+      paddyPurchaseDueByCustomer: mapMoneyRows(paddyBuckets),
+    };
+  }
+
   async getFarmerRiceObligationByVarietyForSeason(seasonId: string) {
     const entries = await this.customerLedgerEntryModel.findMany({
       where: {

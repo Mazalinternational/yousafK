@@ -66,6 +66,31 @@ type BuyerTransfersSummary = {
   }>;
 };
 
+type DuesPartyMoneyRow = {
+  customerId: string | null;
+  customerName: string;
+  remainingAmount: string;
+};
+
+type DuesFarmerRiceRow = {
+  customerId: string;
+  customerName: string;
+  obligationKg: string;
+  returnedKg: string;
+  toIssueKg: string;
+};
+
+export type SeasonDuesSummary = {
+  seasonId: string;
+  riceDueByFarmer: DuesFarmerRiceRow[];
+  buyerSalesDueByCustomer: DuesPartyMoneyRow[];
+  riceWarehouseDueByCustomer: DuesPartyMoneyRow[];
+  paddyPurchaseDueByCustomer: DuesPartyMoneyRow[];
+};
+
+export type SeasonDuesFarmerRow = DuesFarmerRiceRow;
+export type SeasonDuesMoneyRow = DuesPartyMoneyRow;
+
 export type GeneralDashboardData = {
   enteringPaddy: EnteringPaddyDashboard | null;
   paddyWarehouse: PaddyDashboard | null;
@@ -78,6 +103,7 @@ export type GeneralDashboardData = {
   sarafCashSummary: SarafCashSummary | null;
   cashDashboard: CashDashboard | null;
   buyerTransfersSummary: BuyerTransfersSummary | null;
+  duesSummary: SeasonDuesSummary | null;
   expenses: ExpenseDashboard | null;
   employees: EmployeeDashboard | null;
   sectionTotals: Record<SectionTotalKey, number | null>;
@@ -121,6 +147,7 @@ export function useGeneralDashboard() {
         sarafCashSummary,
         cashDashboard,
         buyerTransfersSummary,
+        duesSummary,
         expenses,
         employees,
         seasons,
@@ -150,6 +177,7 @@ export function useGeneralDashboard() {
         safeGetPayload<SarafCashSummary>("sarafi/cash-summary", seasonParams),
         safeGetPayload<CashDashboard>("cash/dashboard", seasonParams),
         safeGetPayload<BuyerTransfersSummary>("customers/buyer-transfers-summary", seasonParams),
+        safeGetPayload<SeasonDuesSummary>("customers/dues-summary", seasonParams),
         safeGetPayload<ExpenseDashboard>("expenses/dashboard", seasonParams),
         safeGetPayload<EmployeeDashboard>("employees/dashboard"),
         safeGetTotalCount("seasons"),
@@ -200,6 +228,7 @@ export function useGeneralDashboard() {
         sarafCashSummary,
         cashDashboard,
         buyerTransfersSummary,
+        duesSummary,
         expenses,
         employees,
         sectionTotals: {

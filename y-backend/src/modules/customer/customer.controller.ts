@@ -82,6 +82,22 @@ export class CustomerController {
     };
   }
 
+  @Get('dues-summary')
+  @RequirePermissions(['customers.read', 'customer_ledgers.read'], 'any')
+  async getSeasonDuesSummary(
+    @Query('seasonId') seasonId: string | undefined,
+    @CurrentUser() _user: AuthenticatedUser,
+  ) {
+    const summary =
+      await this.customerLedgerService.getSeasonDuesSummary(seasonId);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Season dues summary retrieved successfully',
+      data: summary,
+    };
+  }
+
   @Get(':id')
   @RequirePermissions('customers.read')
   async findOne(

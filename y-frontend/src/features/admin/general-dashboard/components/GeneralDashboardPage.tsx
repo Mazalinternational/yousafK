@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { SimpleTablePagination } from "@/components/simple-table-pagination";
 import { StatusIndicator } from "@/components/status-indicator";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,8 +36,259 @@ import { sectionVariants, staggerContainerVariants } from "@/lib/motion";
 import { dateFormatter } from "@/utils/dataFormatters";
 import { formatAvailableStockFromKg, formatWeightFromKg, stockValueClassName } from "@/utils/weightUnit";
 import { getDisplayLocale } from "@/utils/displayLocale";
-import { useGeneralDashboard } from "../hooks/useGeneralDashboard";
+import { useGeneralDashboard, type SeasonDuesSummary } from "../hooks/useGeneralDashboard";
 import { buildCurrencyCashFlowRows } from "../utils/buildCurrencyCashFlow";
+
+const DUES_PAGE_SIZE = 30;
+
+function usePagedRows<T>(rows: T[], pageSize = DUES_PAGE_SIZE) {
+  const [pageNumber, setPageNumber] = useState(1);
+  const [currentPageSize, setCurrentPageSize] = useState(pageSize);
+
+  useEffect(() => {
+    const pageCount = Math.max(1, Math.ceil(rows.length / currentPageSize));
+    if (pageNumber > pageCount) {
+      setPageNumber(pageCount);
+    }
+  }, [rows.length, currentPageSize, pageNumber]);
+
+  const pagedRows = useMemo(() => {
+    const start = (pageNumber - 1) * currentPageSize;
+    return rows.slice(start, start + currentPageSize);
+  }, [rows, pageNumber, currentPageSize]);
+
+  return {
+    pageNumber,
+    pageSize: currentPageSize,
+    pagedRows,
+    totalCount: rows.length,
+    onChange: ({ pageNumber: nextPage, pageSize: nextSize }: { pageNumber: number; pageSize: number }) => {
+      setPageNumber(nextPage);
+      setCurrentPageSize(nextSize);
+    },
+  };
+}
+
+function MoneyDueTable({
+  title,
+  hint,
+  empty,
+  rows,
+  locale,
+  nameLabel,
+  amountLabel,
+}: {
+  title: string;
+  hint: string;
+  empty: string;
+  rows: SeasonDuesSummary["buyerSalesDueByCustomer"];
+  locale: string;
+  nameLabel: string;
+  amountLabel: string;
+}) {
+  const paging = usePagedRows(rows);
+
+  return (
+    <Card className="w-full py-0 shadow-none">
+      <CardHeader className="gap-0.5 px-4 pb-0 pt-3">
+        <CardTitle className="text-sm">{title}</CardTitle>
+        <CardDescription className="text-[11px]">{hint}</CardDescription>
+      </CardHeader>
+      <CardContent className="w-full px-4 pb-4 pt-2">
+        {rows.length === 0 ? (
+          <p className="py-5 text-center text-xs text-muted-foreground">{empty}</p>
+        ) : (
+          <>
+            <div className="w-full overflow-x-auto">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                    <TableHead>{nameLabel}</TableHead>
+                    <TableHead className="text-right">{amountLabel}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paging.pagedRows.map((row) => (
+                    <TableRow key={`${row.customerId ?? row.customerName}-${row.remainingAmount}`}>
+                      <TableCell className="font-medium">{row.customerName}</TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">
+                        {formatAmount(row.remainingAmount, locale)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <SimpleTablePagination
+              pageNumber={paging.pageNumber}
+              pageSize={paging.pageSize}
+              totalCount={paging.totalCount}
+              onChange={paging.onChange}
+              pageSizeOptions={[30, 50, 100]}
+            />
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function FarmerRiceDueTable({
+  title,
+  hint,
+  empty,
+  rows,
+  t,
+  farmerNameLabel,
+  obligationLabel,
+  returnedLabel,
+  toIssueLabel,
+}: {
+  title: string;
+  hint: string;
+  empty: string;
+  rows: SeasonDuesSummary["riceDueByFarmer"];
+  t: (key: string) => string;
+  farmerNameLabel: string;
+  obligationLabel: string;
+  returnedLabel: string;
+  toIssueLabel: string;
+}) {
+  const paging = usePagedRows(rows);
+
+  return (
+    <Card className="w-full py-0 shadow-none">
+      <CardHeader className="gap-0.5 px-4 pb-0 pt-3">
+        <CardTitle className="text-sm">{title}</CardTitle>
+        <CardDescription className="text-[11px]">{hint}</CardDescription>
+      </CardHeader>
+      <CardContent className="w-full px-4 pb-4 pt-2">
+        {rows.length === 0 ? (
+          <p className="py-6 text-center text-xs text-muted-foreground">{empty}</p>
+        ) : (
+          <>
+            <div className="w-full overflow-x-auto">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                    <TableHead>{farmerNameLabel}</TableHead>
+                    <TableHead className="text-right">{obligationLabel}</TableHead>
+                    <TableHead className="text-right">{returnedLabel}</TableHead>
+                    <TableHead className="text-right">{toIssueLabel}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paging.pagedRows.map((row) => (
+                    <TableRow key={row.customerId}>
+                      <TableCell className="font-medium">{row.customerName}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatWeightFromKg(Number(row.obligationKg), t)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatWeightFromKg(Number(row.returnedKg), t)}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">
+                        {formatWeightFromKg(Number(row.toIssueKg), t)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <SimpleTablePagination
+              pageNumber={paging.pageNumber}
+              pageSize={paging.pageSize}
+              totalCount={paging.totalCount}
+              onChange={paging.onChange}
+              pageSizeOptions={[30, 50, 100]}
+            />
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function VarietyRiceDueTable({
+  title,
+  hint,
+  empty,
+  rows,
+  t,
+  varietyLabel,
+  obligationLabel,
+  returnedLabel,
+  toIssueLabel,
+}: {
+  title: string;
+  hint: string;
+  empty: string;
+  rows: Array<{
+    variety: string;
+    farmerRiceObligationKg: string;
+    farmerRiceReturnedKg: string;
+    farmerRiceToIssueKg: string;
+  }>;
+  t: (key: string) => string;
+  varietyLabel: string;
+  obligationLabel: string;
+  returnedLabel: string;
+  toIssueLabel: string;
+}) {
+  const paging = usePagedRows(rows);
+
+  return (
+    <Card className="w-full py-0 shadow-none">
+      <CardHeader className="gap-0.5 px-4 pb-0 pt-3">
+        <CardTitle className="text-sm">{title}</CardTitle>
+        <CardDescription className="text-[11px]">{hint}</CardDescription>
+      </CardHeader>
+      <CardContent className="w-full px-4 pb-4 pt-2">
+        {rows.length === 0 ? (
+          <p className="py-6 text-center text-xs text-muted-foreground">{empty}</p>
+        ) : (
+          <>
+            <div className="w-full overflow-x-auto">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                    <TableHead>{varietyLabel}</TableHead>
+                    <TableHead className="text-right">{obligationLabel}</TableHead>
+                    <TableHead className="text-right">{returnedLabel}</TableHead>
+                    <TableHead className="text-right">{toIssueLabel}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paging.pagedRows.map((row) => (
+                    <TableRow key={row.variety}>
+                      <TableCell className="font-medium">{row.variety}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatWeightFromKg(Number(row.farmerRiceObligationKg), t)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatWeightFromKg(Number(row.farmerRiceReturnedKg), t)}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">
+                        {formatWeightFromKg(Number(row.farmerRiceToIssueKg), t)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <SimpleTablePagination
+              pageNumber={paging.pageNumber}
+              pageSize={paging.pageSize}
+              totalCount={paging.totalCount}
+              onChange={paging.onChange}
+              pageSizeOptions={[30, 50, 100]}
+            />
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 function formatAmount(
   value: string | number | null | undefined,
@@ -530,6 +783,36 @@ export function GeneralDashboardPage() {
                 </div>
               </CardContent>
             </Card>
+
+            <div className="flex w-full flex-col gap-3">
+              <MoneyDueTable
+                title={t("common:general_dashboard_due_by_buyer")}
+                hint={t("common:general_dashboard_due_by_buyer_hint")}
+                empty={t("common:general_dashboard_due_by_buyer_empty")}
+                rows={data.duesSummary?.buyerSalesDueByCustomer ?? []}
+                locale={locale}
+                nameLabel={t("common:name")}
+                amountLabel={t("common:general_dashboard_due_balance_amount")}
+              />
+              <MoneyDueTable
+                title={t("common:general_dashboard_due_by_rice_seller")}
+                hint={t("common:general_dashboard_due_by_rice_seller_hint")}
+                empty={t("common:general_dashboard_due_by_rice_seller_empty")}
+                rows={data.duesSummary?.riceWarehouseDueByCustomer ?? []}
+                locale={locale}
+                nameLabel={t("common:name")}
+                amountLabel={t("common:general_dashboard_due_balance_amount")}
+              />
+              <MoneyDueTable
+                title={t("common:general_dashboard_due_by_paddy_seller")}
+                hint={t("common:general_dashboard_due_by_paddy_seller_hint")}
+                empty={t("common:general_dashboard_due_by_paddy_seller_empty")}
+                rows={data.duesSummary?.paddyPurchaseDueByCustomer ?? []}
+                locale={locale}
+                nameLabel={t("common:name")}
+                amountLabel={t("common:general_dashboard_due_balance_amount")}
+              />
+            </div>
           </div>
 
           <div className="w-full space-y-2">
@@ -577,66 +860,32 @@ export function GeneralDashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="w-full py-0 shadow-none">
-              <CardHeader className="gap-0.5 px-4 pb-0 pt-3">
-                <CardTitle className="text-sm">
-                  {t("common:general_dashboard_rice_due_by_variety")}
-                </CardTitle>
-                <CardDescription className="text-[11px]">
-                  {t("common:general_dashboard_rice_due_by_variety_hint")}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="w-full px-0 pb-2 pt-2">
-                {(() => {
-                  const riceDueRows = (data.riceWarehouse?.varietyBreakdown ?? []).filter(
-                    (row) => Number(row.farmerRiceToIssueKg) > 0,
-                  );
-                  if (riceDueRows.length === 0) {
-                    return (
-                      <p className="px-4 py-6 text-center text-xs text-muted-foreground">
-                        {t("common:general_dashboard_rice_due_empty")}
-                      </p>
-                    );
-                  }
-                  return (
-                    <div className="w-full overflow-x-auto">
-                      <Table className="w-full">
-                        <TableHeader>
-                          <TableRow className="bg-muted/40 hover:bg-muted/40">
-                            <TableHead>{t("common:variety")}</TableHead>
-                            <TableHead className="text-right">
-                              {t("common:rice_dashboard_farmer_rice_obligation")}
-                            </TableHead>
-                            <TableHead className="text-right">
-                              {t("common:rice_dashboard_farmer_rice_returned")}
-                            </TableHead>
-                            <TableHead className="text-right">
-                              {t("common:general_dashboard_rice_due_to_issue")}
-                            </TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {riceDueRows.map((row) => (
-                            <TableRow key={row.variety}>
-                              <TableCell className="font-medium">{row.variety}</TableCell>
-                              <TableCell className="text-right tabular-nums">
-                                {formatWeightFromKg(Number(row.farmerRiceObligationKg), t)}
-                              </TableCell>
-                              <TableCell className="text-right tabular-nums">
-                                {formatWeightFromKg(Number(row.farmerRiceReturnedKg), t)}
-                              </TableCell>
-                              <TableCell className="text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">
-                                {formatWeightFromKg(Number(row.farmerRiceToIssueKg), t)}
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  );
-                })()}
-              </CardContent>
-            </Card>
+            <div className="flex w-full flex-col gap-3">
+              <FarmerRiceDueTable
+                title={t("common:general_dashboard_rice_due_by_farmer")}
+                hint={t("common:general_dashboard_rice_due_by_farmer_hint")}
+                empty={t("common:general_dashboard_rice_due_empty")}
+                rows={data.duesSummary?.riceDueByFarmer ?? []}
+                t={t}
+                farmerNameLabel={t("common:general_dashboard_farmer_name")}
+                obligationLabel={t("common:rice_dashboard_farmer_rice_obligation")}
+                returnedLabel={t("common:rice_dashboard_farmer_rice_returned")}
+                toIssueLabel={t("common:general_dashboard_rice_due_to_issue")}
+              />
+              <VarietyRiceDueTable
+                title={t("common:general_dashboard_rice_due_by_variety")}
+                hint={t("common:general_dashboard_rice_due_by_variety_hint")}
+                empty={t("common:general_dashboard_rice_due_empty")}
+                rows={(data.riceWarehouse?.varietyBreakdown ?? []).filter(
+                  (row) => Number(row.farmerRiceToIssueKg) > 0,
+                )}
+                t={t}
+                varietyLabel={t("common:variety")}
+                obligationLabel={t("common:rice_dashboard_farmer_rice_obligation")}
+                returnedLabel={t("common:rice_dashboard_farmer_rice_returned")}
+                toIssueLabel={t("common:general_dashboard_rice_due_to_issue")}
+              />
+            </div>
           </div>
         </motion.section>
 
