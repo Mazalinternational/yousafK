@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Mazal Client Invoice</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --orange: #f15b22;
+    --blue: #3953a4;
+    --ink: #231e20;
+    --muted: #667085;
+    --line: #e4e7ec;
+    --soft: #fff4ef;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: 210mm 148mm; margin: 0; }
+  html, body {
+    width: 210mm;
+    height: 148mm;
+    font-family: "Poppins", sans-serif;
+    color: var(--ink);
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body { padding: 0; }
+  .toolbar {
+    position: fixed; top: 8px; right: 8px; z-index: 9;
+    background: var(--orange); color: #fff; border: 0;
+    font: 600 12px Poppins, sans-serif; padding: 8px 12px;
+    border-radius: 8px; cursor: pointer;
+  }
+  .page {
+    width: 210mm; height: 148mm; position: relative; overflow: hidden; background: #fff;
+  }
+  [contenteditable="true"] {
+    outline: none;
+    border-bottom: 1.3px dashed rgba(241,91,34,.45);
+    padding: 0 2px;
+  }
+  [contenteditable="true"]:focus { background: #fff7f3; }
+
+  .header {
+    height: 28mm;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1.2fr;
+    align-items: center;
+    padding: 0 8mm;
+    border-bottom: 1.5px solid var(--orange);
+  }
+  .brand img { height: 15mm; width: auto; display: block; }
+  .title {
+    justify-self: center;
+    background: var(--orange); color: #fff;
+    font-size: 20pt; font-weight: 600;
+    padding: 3.5mm 9mm; border-radius: 0 0 10px 10px;
+  }
+  .contacts {
+    justify-self: end; text-align: right;
+    color: var(--orange); font-size: 8pt; line-height: 1.55;
+  }
+
+  .body { padding: 5mm 9mm 0; }
+  .meta {
+    display: flex; justify-content: space-between;
+    font-size: 9.5pt; margin-bottom: 4mm;
+  }
+  .cols {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 8mm;
+  }
+  .row {
+    display: flex; align-items: baseline; gap: 2mm;
+    font-size: 9.5pt; margin-bottom: 3.2mm;
+  }
+  .row b { white-space: nowrap; }
+  .row span[contenteditable] { flex: 1; min-width: 10mm; }
+
+  .status {
+    display: flex; flex-wrap: wrap; gap: 3mm; align-items: center;
+    font-size: 9.5pt; margin: 1mm 0 3mm;
+  }
+  .box {
+    width: 3.6mm; height: 3.6mm; border: 1.5px solid var(--orange);
+    display: inline-block; vertical-align: middle; margin-right: 1.5mm;
+  }
+  .box.on { background: var(--orange); }
+
+  .total-box {
+    background: var(--soft);
+    border-radius: 8px;
+    padding: 2.5mm 3mm;
+    margin-top: 1mm;
+  }
+  .total-box .row { margin-bottom: 2mm; }
+  .total-box .grand { color: var(--orange); font-weight: 700; margin-bottom: 0; }
+
+  .sig {
+    margin-top: 5mm; text-align: right; font-size: 9pt;
+  }
+  .sig .line {
+    display: inline-block; min-width: 55mm;
+    border-bottom: 1.4px dashed var(--orange);
+    margin-bottom: 1.5mm;
+  }
+
+  .note {
+    position: absolute; left: 0; right: 0; bottom: 12mm;
+    text-align: center; font-size: 7.5pt; color: var(--muted);
+  }
+  .footer {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: 9.5mm; background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 8pt;
+  }
+
+  @media print {
+    .toolbar { display: none !important; }
+    html, body, .page { width: 210mm; height: 148mm; }
+  }
+</style>
+</head>
+<body>
+  <button class="toolbar" onclick="window.print()">Print / Save PDF</button>
+
+  <div class="page">
+    <header class="header">
+      <div class="brand"><img src="mazal-logo.png" alt="Mazal" /></div>
+      <div class="title">INVOICE</div>
+      <div class="contacts">
+        +93 709 054 584<br />
+        info@mazalinternational.com<br />
+        www.mazalinternational.com
+      </div>
+    </header>
+
+    <main class="body">
+      <div class="meta">
+        <div><b>Invoice No:</b> <span contenteditable="true">YK-2026-001</span></div>
+        <div><b>Date:</b> <span contenteditable="true">____ / ____ / ______</span></div>
+      </div>
+
+      <div class="cols">
+        <div>
+          <div class="row"><b>Client Name:</b> <span contenteditable="true">Yousuf Keyhan</span></div>
+          <div class="row"><b>Company:</b> <span contenteditable="true">Yousuf Keyhan Rice Process</span></div>
+          <div class="row"><b>Project:</b> <span contenteditable="true">Yousuf Keyhan MIS</span></div>
+          <div class="row"><b>Description:</b> <span contenteditable="true">Full MIS development &amp; delivery</span></div>
+          <div class="row"><b>Phone:</b> <span contenteditable="true">______________</span></div>
+        </div>
+
+        <div>
+          <div class="row"><b>Amount:</b> <span contenteditable="true">________ AFN</span></div>
+          <div class="row"><b>Discount:</b> <span contenteditable="true">________ AFN</span></div>
+          <div class="total-box">
+            <div class="row grand"><b>TOTAL:</b> <span contenteditable="true">________ AFN</span></div>
+          </div>
+          <div class="row" style="margin-top:3mm;"><b>Amount in Words:</b></div>
+          <div class="row"><span contenteditable="true">______________________________</span></div>
+
+          <div class="status">
+            <b>Status:</b>
+            <span><span class="box" onclick="toggle(this)"></span>PAID</span>
+            <span><span class="box" onclick="toggle(this)"></span>PARTIAL</span>
+            <span><span class="box on" onclick="toggle(this)"></span>DUE</span>
+          </div>
+          <div class="row"><b>Balance Due:</b> <span contenteditable="true">________ AFN</span></div>
+
+          <div class="sig">
+            <div class="line"></div>
+            <div>Authorized Signature</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <p class="note">This invoice is for project services. Please keep for your records.</p>
+    <footer class="footer">
+      House No 16, 4th Street, 13th Road, Wazir Akbar Khan, Kabul 1007
+    </footer>
+  </div>
+
+  <script>
+    function toggle(el) {
+      document.querySelectorAll('.box').forEach(b => b.classList.remove('on'));
+      el.classList.add('on');
+    }
+  </script>
+</body>
+</html>

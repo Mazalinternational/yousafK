@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yousuf Keyhan MIS — Feature Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0f2a1f;
+    --bg-soft: #163528;
+    --panel: #f4f7f2;
+    --ink: #14241c;
+    --muted: #4d6257;
+    --accent: #1f7a4d;
+    --accent-2: #c4a35a;
+    --line: #d5e0d8;
+    --white: #ffffff;
+    --dari: #0e3d2a;
+    --ps: #1a4d36;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @page {
+    size: 338mm 190mm;
+    margin: 0;
+  }
+
+  html, body {
+    background: #0a1a13;
+    color: var(--ink);
+    font-family: "Noto Sans", system-ui, sans-serif;
+  }
+
+  .slide {
+    width: 338mm;
+    height: 190mm;
+    page-break-after: always;
+    break-after: page;
+    position: relative;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .slide:last-child { page-break-after: auto; }
+
+  .rtl { direction: rtl; font-family: "Noto Naskh Arabic", "Noto Sans", serif; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .lang-block {
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  .lang-block + .lang-block { margin-top: 10px; }
+  .lang-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 6px;
+  }
+  .lang-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    line-height: 1.35;
+  }
+  .lang-text {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .lang-block.dr .lang-title,
+  .lang-block.dr .lang-text,
+  .lang-block.ps .lang-title,
+  .lang-block.ps .lang-text {
+    font-family: "Noto Naskh Arabic", serif;
+  }
+
+  /* COVER */
+  .cover {
+    background:
+      linear-gradient(115deg, rgba(10,28,20,0.88) 35%, rgba(15,50,35,0.55) 70%, rgba(20,70,45,0.35)),
+      url("screenshots/hero-bg.jpg") center/cover no-repeat;
+    color: #fff;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    padding: 28mm 22mm;
+  }
+  .cover-left { display: flex; flex-direction: column; justify-content: space-between; }
+  .cover-brand {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .cover-brand img {
+    width: 64px; height: 64px; border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .cover-brand .name {
+    font-family: "Source Serif 4", serif;
+    font-size: 28px; font-weight: 700; line-height: 1.1;
+  }
+  .cover-brand .sub { opacity: 0.8; font-size: 13px; margin-top: 4px; }
+  .cover h1 {
+    font-family: "Source Serif 4", serif;
+    font-size: 42px; line-height: 1.12; font-weight: 700;
+    max-width: 14ch; margin-top: 28px;
+  }
+  .cover .lead { margin-top: 16px; font-size: 15px; opacity: 0.9; max-width: 42ch; line-height: 1.5; }
+  .cover-langs {
+    margin-top: 28px; display: grid; gap: 10px;
+  }
+  .cover-langs .chip {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .cover-right {
+    display: flex; align-items: flex-end; justify-content: flex-end;
+  }
+  .cover-card {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 22px;
+    padding: 22px;
+    backdrop-filter: blur(10px);
+  }
+  .cover-card h3 { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; margin-bottom: 14px; }
+  .cover-card ul { list-style: none; display: grid; gap: 8px; }
+  .cover-card li {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.18);
+    font-size: 13px;
+  }
+  .cover-card .n { color: var(--accent-2); font-weight: 700; }
+
+  /* TOC */
+  .toc {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    height: 100%;
+  }
+  .toc-side {
+    background: linear-gradient(180deg, #123526, #0c241a);
+    color: #fff;
+    padding: 22mm 16mm;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .toc-side h2 {
+    font-family: "Source Serif 4", serif;
+    font-size: 34px; line-height: 1.15; margin-top: 18px;
+  }
+  .toc-main {
+    padding: 18mm 16mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    align-content: center;
+  }
+  .toc-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 12px; border-radius: 12px; background: #fff;
+    border: 1px solid var(--line);
+  }
+  .toc-num {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: #e8f3ec; color: var(--accent);
+    display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none;
+  }
+  .toc-item strong { display: block; font-size: 13px; }
+  .toc-item span { font-size: 11px; color: var(--muted); }
+
+  /* FEATURE LAYOUT */
+  .feature {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    height: 100%;
+  }
+  .feature-visual {
+    padding: 14mm 12mm 12mm 14mm;
+    background:
+      radial-gradient(ellipse at 20% 0%, #dfece4 0%, transparent 55%),
+      linear-gradient(180deg, #eef5f0, #e4eee7);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .feature-copy {
+    padding: 12mm 12mm 10mm 10mm;
+    background: #f7faf7;
+    border-left: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .feature-copy .badge { margin-bottom: 8px; }
+  .feature-copy h2 {
+    font-family: "Source Serif 4", serif;
+    font-size: 26px; line-height: 1.15; margin-bottom: 12px; color: var(--ink);
+  }
+
+  .ui-frame {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #cfdcd4;
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(20, 40, 28, 0.12);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    min-height: 0;
+  }
+  .ui-top {
+    height: 34px; background: #f1f5f2; border-bottom: 1px solid #dde7e1;
+    display: flex; align-items: center; gap: 6px; padding: 0 12px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #c9d5cd; }
+  .dot.r { background: #e8a0a0; }
+  .dot.y { background: #e8d08a; }
+  .dot.g { background: #9dcbad; }
+  .ui-body { display: grid; grid-template-columns: 150px 1fr; flex: 1; min-height: 0; }
+  .ui-side {
+    background: #123526; color: #e8f2ec; padding: 12px 10px;
+    font-size: 10px;
+  }
+  .ui-logo {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .ui-logo img { width: 22px; height: 22px; border-radius: 6px; }
+  .ui-logo strong { font-size: 11px; }
+  .nav-item {
+    padding: 7px 8px; border-radius: 7px; margin-bottom: 3px; opacity: 0.75;
+  }
+  .nav-item.active { background: rgba(255,255,255,0.12); opacity: 1; font-weight: 600; }
+  .ui-main { padding: 14px 14px 12px; background: #f8fbf9; }
+  .ui-main h3 { font-size: 15px; margin-bottom: 10px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kpi {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+  }
+  .kpi .l { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi .v { font-size: 16px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+  .table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 10px;
+  }
+  .table th, .table td { padding: 7px 8px; text-align: left; border-bottom: 1px solid #edf2ee; }
+  .table th { background: #f3f7f4; color: var(--muted); font-weight: 600; }
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    background: #e7f5ec; color: var(--accent); font-size: 9px; font-weight: 600;
+  }
+  .shot {
+    width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    display: block;
+  }
+  .shot-wrap {
+    flex: 1; border-radius: 16px; overflow: hidden;
+    border: 1px solid #cfdcd4; box-shadow: 0 18px 40px rgba(20, 40, 28, 0.12);
+    background: #123526;
+  }
+
+  .footer-bar {
+    position: absolute; left: 14mm; right: 14mm; bottom: 7mm;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; color: #6b7f74;
+  }
+  .feature .footer-bar { left: 14mm; width: calc(1.15fr); }
+  .page-no { font-weight: 600; color: var(--accent); }
+
+  .close {
+    background: linear-gradient(135deg, #0f2a1f, #1a4a33);
+    color: #fff;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; padding: 20mm;
+  }
+  .close img { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 18px; }
+  .close h2 { font-family: "Source Serif 4", serif; font-size: 34px; margin-bottom: 10px; }
+  .close p { opacity: 0.85; max-width: 50ch; line-height: 1.55; font-size: 14px; }
+  .close .tri { margin-top: 22px; display: grid; gap: 8px; width: min(520px, 100%); }
+  .close .tri div {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px; padding: 10px 14px; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="slide cover">
+  <div class="cover-left">
+    <div>
+      <div class="cover-brand">
+        <img src="screenshots/logo.png" alt="Logo" />
+        <div>
+          <div class="name">Yousuf Keyhan MIS</div>
+          <div class="sub">Rice Process &amp; Production</div>
+        </div>
+      </div>
+      <h1>Main Features Guide</h1>
+      <p class="lead">A clear overview of the Management Information System for rice processing operations — with explanations in English, Dari, and Pashto.</p>
+      <div class="cover-langs">
+        <div class="chip rtl">راهنمای ویژگی‌های اصلی سیستم مدیریتی یوسف کیهان</div>
+        <div class="chip rtl">د یوسف کیهان د مدیریتي سیسټم د اصلي ځانګړتیاوو لارښود</div>
+      </div>
+    </div>
+    <div style="opacity:0.75;font-size:12px;">Developed by Mazal Technology · 2026</div>
+  </div>
+  <div class="cover-right">
+    <div class="cover-card">
+      <h3>Modules covered</h3>
+      <ul>
+        <li><span>Operations</span><span class="n">08</span></li>
+        <li><span>Finance</span><span class="n">05</span></li>
+        <li><span>People &amp; Partners</span><span class="n">03</span></li>
+        <li><span>Insights</span><span class="n">01</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 TOC -->
+<section class="slide toc">
+  <div class="toc-side">
+    <div>
+      <div class="badge" style="color:#c4a35a;">Contents</div>
+      <h2>What this guide covers</h2>
+      <p style="margin-top:14px;opacity:0.8;line-height:1.5;font-size:13px;">From season setup and paddy intake to rice sales, cash, payroll partners, and management reports.</p>
+    </div>
+    <div class="rtl" style="opacity:0.85;font-size:13px;line-height:1.7;">
+      فهرست ویژگی‌ها · د ځانګړتیاوو لړلیک
+    </div>
+  </div>
+  <div class="toc-main">
+    <div class="toc-item"><div class="toc-num">01</div><div><strong>Secure Login</strong><span>ورود امن · خوندي ننوت</span></div></div>
+    <div class="toc-item"><div class="toc-num">02</div><div><strong>General Dashboard</strong><span>داشبورد عمومی · عمومي ډشبورډ</span></div></div>
+    <div class="toc-item"><div class="toc-num">03</div><div><strong>Season Management</strong><span>مدیریت فصل · د موسم مدیریت</span></div></div>
+    <div class="toc-item"><div class="toc-num">04</div><div><strong>Varieties &amp; Customers</strong><span>گونه‌ها و مشتریان</span></div></div>
+    <div class="toc-item"><div class="toc-num">05</div><div><strong>Entering Paddy</strong><span>ورود شالی · د شلتوک ننوت</span></div></div>
+    <div class="toc-item"><div class="toc-num">06</div><div><strong>Paddy Warehouse</strong><span>گدام شالی · د شلتوک ګودام</span></div></div>
+    <div class="toc-item"><div class="toc-num">07</div><div><strong>Paddy Process</strong><span>فرآوری شالی · پروسس</span></div></div>
+    <div class="toc-item"><div class="toc-num">08</div><div><strong>Rice Warehouse</strong><span>گدام برنج · د وریجو ګودام</span></div></div>
+    <div class="toc-item"><div class="toc-num">09</div><div><strong>Store By-products</strong><span>فروشگاه · پلورنځی</span></div></div>
+    <div class="toc-item"><div class="toc-num">10</div><div><strong>Expenses &amp; Cash</strong><span>مصارف و نقد · لګښتونه او نغدي</span></div></div>
+    <div class="toc-item"><div class="toc-num">11</div><div><strong>People &amp; Partners</strong><span>کارمندان، سرمایه‌گذار، جولی، صرافی</span></div></div>
+    <div class="toc-item"><div class="toc-num">12</div><div><strong>Reports</strong><span>گزارش‌ها · راپورونه</span></div></div>
+  </div>
+</section>
+
+<!-- 3 LOGIN -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 01 · Authentication</div>
+    <div class="shot-wrap">
+      <img class="shot" src="screenshots/01-login.png" alt="Login screen" />
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Secure access</div>
+    <h2>Login &amp; Role-based Access</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Secure staff sign-in</div>
+      <div class="lang-text">Authorized users sign in with email and password. Role-based permissions control which modules each staff member can view or manage.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">ورود امن کارمندان</div>
+      <div class="lang-text">کارمندان مجاز با ایمیل و رمز عبور وارد سیستم می‌شوند. صلاحیت‌های مبتنی بر نقش مشخص می‌کند هر کاربر کدام بخش‌ها را ببیند یا مدیریت کند.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د کارکوونکو خوندي ننوت</div>
+      <div class="lang-text">مجاز کارکوونکي د ایمیل او پټنوم سره سیستم ته ننوځي. د رول پر بنسټ صلاحیتونه ټاکي چې هر کارکوونکی کومې برخې وګوري یا اداره کړي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">03</span></div>
+</section>
+
+<!-- 4 DASHBOARD -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 02 · Insights</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">General dashboard</div>
+          <div class="nav-item">Operations</div>
+          <div class="nav-item">Finance</div>
+          <div class="nav-item">People</div>
+          <div class="nav-item">Reports</div>
+        </div>
+        <div class="ui-main">
+          <h3>General Dashboard</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Paddy stock</div><div class="v">128.4 t</div></div>
+            <div class="kpi"><div class="l">Rice stock</div><div class="v">64.2 t</div></div>
+            <div class="kpi"><div class="l">Cash balance</div><div class="v">2.1M</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Module</th><th>Status</th><th>Trend</th></tr></thead>
+            <tbody>
+              <tr><td>Entering paddy</td><td><span class="pill">Active</span></td><td>+12%</td></tr>
+              <tr><td>Rice sales</td><td><span class="pill">Active</span></td><td>+8%</td></tr>
+              <tr><td>Expenses</td><td><span class="pill">Tracked</span></td><td>-3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Overview</div>
+    <h2>General Dashboard</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">One screen for company health</div>
+      <div class="lang-text">See season-scoped KPIs for stock, sales, cash flow, and module activity so managers can decide quickly without opening every page.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">یک صفحه برای وضعیت کلی شرکت</div>
+      <div class="lang-text">شاخص‌های کلیدی فصل مانند موجودی، فروش، جریان نقدی و فعالیت بخش‌ها را یک‌جا می‌بینید تا مدیریت بدون باز کردن همه صفحات تصمیم بگیرد.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د شرکت د عمومي وضعیت یوه پرده</div>
+      <div class="lang-text">د موسم مهم شاخصونه لکه ذخیره، پلور، نغدي جریان او د برخو فعالیت په یوه ځای کې وګورئ ترڅو مدیریت ژر پرېکړه وکړي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">04</span></div>
+</section>
+
+<!-- 5 SEASON -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 03 · Operations</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Season management</div>
+          <div class="nav-item">Varieties</div>
+          <div class="nav-item">Customers</div>
+        </div>
+        <div class="ui-main">
+          <h3>Season Management</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Active season</div><div class="v">1404</div></div>
+            <div class="kpi"><div class="l">Status</div><div class="v">Open</div></div>
+            <div class="kpi"><div class="l">Scope</div><div class="v">All</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Season</th><th>Start</th><th>End</th><th>State</th></tr></thead>
+            <tbody>
+              <tr><td>Season 1404</td><td>01 Hamal</td><td>—</td><td><span class="pill">Current</span></td></tr>
+              <tr><td>Season 1403</td><td>01 Hamal</td><td>29 Hoot</td><td>Closed</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Core setup</div>
+    <h2>Season Management</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Work inside the right harvest year</div>
+      <div class="lang-text">Create and switch seasons so all paddy, rice, finance, and report data stay separated by business year. The season scope switcher filters the whole workspace.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">کار در فصل درست</div>
+      <div class="lang-text">فصل‌ها را بسازید و تغییر دهید تا معلومات شالی، برنج، مالی و گزارش‌ها بر اساس سال کاری جدا بمانند. انتخاب فصل کل فضای کاری را فیلتر می‌کند.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">په سم موسم کې کار</div>
+      <div class="lang-text">موسمونه جوړ او بدل کړئ ترڅو د شلتوک، وریجو، مالي او راپور معلومات د کاري کال له مخې جلا پاتې شي. د موسم بدلونکی ټوله کاري ساحه فلټر کوي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">05</span></div>
+</section>
+
+<!-- 6 VARIETIES & CUSTOMERS -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 04 · Master data</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item">Varieties</div>
+          <div class="nav-item active">Customers</div>
+          <div class="nav-item">Entering paddy</div>
+        </div>
+        <div class="ui-main">
+          <h3>Customers &amp; Varieties</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Farmers</div><div class="v">186</div></div>
+            <div class="kpi"><div class="l">Buyers</div><div class="v">42</div></div>
+            <div class="kpi"><div class="l">Rice varieties</div><div class="v">9</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Name</th><th>Type</th><th>Account</th></tr></thead>
+            <tbody>
+              <tr><td>Ahmad Farmer</td><td>Farmer / Seller</td><td><span class="pill">Ledger</span></td></tr>
+              <tr><td>Kabul Trade</td><td>Buyer</td><td><span class="pill">Ledger</span></td></tr>
+              <tr><td>Sela / Surkha</td><td>Variety</td><td>Active</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">People &amp; product types</div>
+    <h2>Varieties &amp; Customers</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Master lists that power every transaction</div>
+      <div class="lang-text">Manage rice and paddy varieties, then register farmers, sellers, and buyers with account ledgers used across intake, sales, and balances.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">لیست‌های اساسی برای همه معاملات</div>
+      <div class="lang-text">گونه‌های برنج و شالی را مدیریت کنید و دهاقین، فروشندگان و خریداران را با حساب دفتر ثبت کنید که در ورود، فروش و بیلانس استفاده می‌شود.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د ټولو معاملاتو لپاره اساسي لیستونه</div>
+      <div class="lang-text">د وریجو او شلتوک ډولونه اداره کړئ او بزګران، پلورونکي او پیرودونکي د حساب دفتر سره ثبت کړئ چې په ننوت، پلور او بیلانس کې کارېږي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">06</span></div>
+</section>
+
+<!-- 7 ENTERING PADDY -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 05 · Intake</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Entering paddy</div>
+          <div class="nav-item">Paddy warehouse</div>
+          <div class="nav-item">Process</div>
+        </div>
+        <div class="ui-main">
+          <h3>Entering Paddy</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Today intake</div><div class="v">18.6 t</div></div>
+            <div class="kpi"><div class="l">Records</div><div class="v">74</div></div>
+            <div class="kpi"><div class="l">Suppliers</div><div class="v">21</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Date</th><th>Supplier</th><th>Variety</th><th>Weight</th></tr></thead>
+            <tbody>
+              <tr><td>24 Nov</td><td>Farmer A</td><td>Sela</td><td>4,200 kg</td></tr>
+              <tr><td>24 Nov</td><td>Farmer B</td><td>Surkha</td><td>3,150 kg</td></tr>
+              <tr><td>23 Nov</td><td>Seller C</td><td>Sela</td><td>6,800 kg</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Inbound paddy</div>
+    <h2>Entering Paddy</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Record every paddy arrival</div>
+      <div class="lang-text">Capture intake weight, variety, supplier, and payment terms. Dashboard totals help track daily and seasonal incoming volume.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">ثبت هر ورود شالی</div>
+      <div class="lang-text">وزن ورود، گونه، تأمین‌کننده و شرایط پرداخت را ثبت کنید. داشبورد مجموع روزانه و فصلی شالی ورودی را نشان می‌دهد.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د هر شلتوک ننوت ثبت</div>
+      <div class="lang-text">د ننوت وزن، ډول، عرضه کوونکی او د تادیې شرایط ثبت کړئ. ډشبورډ ورځنی او موسمي راتلونکی حجم ښيي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">07</span></div>
+</section>
+
+<!-- 8 PADDY WAREHOUSE -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 06 · Storage</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Paddy warehouse</div>
+          <div class="nav-item">Company owned</div>
+          <div class="nav-item">Farmer owned</div>
+        </div>
+        <div class="ui-main">
+          <h3>Paddy Warehouse</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Company stock</div><div class="v">82 t</div></div>
+            <div class="kpi"><div class="l">Farmer stock</div><div class="v">46 t</div></div>
+            <div class="kpi"><div class="l">Lots</div><div class="v">58</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Owner</th><th>Variety</th><th>Available</th></tr></thead>
+            <tbody>
+              <tr><td>Company</td><td>Sela</td><td>31,400 kg</td></tr>
+              <tr><td>Farmer owned</td><td>Surkha</td><td>12,900 kg</td></tr>
+              <tr><td>Company</td><td>Mixed</td><td>8,200 kg</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Inventory control</div>
+    <h2>Paddy Warehouse</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Company-owned and farmer-owned stock</div>
+      <div class="lang-text">Track stored paddy separately for company inventory and farmer-owned lots, ready for process decisions and ownership clarity.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">موجودی شرکت و دهاقین</div>
+      <div class="lang-text">شالی ذخیره‌شده را جدا برای گدام شرکت و گدام متعلق به دهاقین پیگیری کنید تا مالکیت روشن باشد و تصمیم فرآوری آسان‌تر شود.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د شرکت او بزګرانو ذخیره</div>
+      <div class="lang-text">ساتل شوی شلتوک د شرکت او بزګرانو لپاره جلا تعقیب کړئ ترڅو ملکیت روښانه وي او د پروسس پرېکړه اسانه شي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">08</span></div>
+</section>
+
+<!-- 9 PROCESS -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 07 · Production</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Process</div>
+          <div class="nav-item">Dashboard</div>
+          <div class="nav-item">Records</div>
+        </div>
+        <div class="ui-main">
+          <h3>Paddy Process</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Processed</div><div class="v">54 t</div></div>
+            <div class="kpi"><div class="l">Yield</div><div class="v">68%</div></div>
+            <div class="kpi"><div class="l">Batches</div><div class="v">33</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Batch</th><th>Input</th><th>Rice out</th><th>By-product</th></tr></thead>
+            <tbody>
+              <tr><td>#P-118</td><td>5,000 kg</td><td>3,350 kg</td><td>Broken / waste</td></tr>
+              <tr><td>#P-117</td><td>4,200 kg</td><td>2,860 kg</td><td>Short green</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Milling &amp; conversion</div>
+    <h2>Paddy Process</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Turn paddy into rice and by-products</div>
+      <div class="lang-text">Log process batches, input weight, output rice, and by-products. Dashboards show yield performance across the season.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">تبدیل شالی به برنج و محصولات فرعی</div>
+      <div class="lang-text">بچ‌های فرآوری، وزن ورودی، برنج خروجی و محصولات فرعی را ثبت کنید. داشبورد بازدهی فصل را نشان می‌دهد.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">شلتوک په وریجو او فرعي محصولاتو بدلول</div>
+      <div class="lang-text">د پروسس بچونه، ننوتي وزن، وتونکې وریژې او فرعي محصولات ثبت کړئ. ډشبورډ د موسم حاصل ښيي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">09</span></div>
+</section>
+
+<!-- 10 RICE WAREHOUSE -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 08 · Sales pipeline</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Rice warehouse</div>
+          <div class="nav-item">Rice sales</div>
+          <div class="nav-item">Rice charity</div>
+          <div class="nav-item">Process rice</div>
+        </div>
+        <div class="ui-main">
+          <h3>Rice Warehouse</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Rice stock</div><div class="v">61 t</div></div>
+            <div class="kpi"><div class="l">Sales</div><div class="v">29 t</div></div>
+            <div class="kpi"><div class="l">Charity</div><div class="v">1.2 t</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Action</th><th>Buyer / note</th><th>Qty</th></tr></thead>
+            <tbody>
+              <tr><td>Sale</td><td>Kabul Trade</td><td>2,500 kg</td></tr>
+              <tr><td>Process rice</td><td>Grade A lot</td><td>1,800 kg</td></tr>
+              <tr><td>Charity</td><td>Community aid</td><td>200 kg</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Finished goods</div>
+    <h2>Rice Warehouse, Sales &amp; Charity</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Stock, sell, process, and donate rice</div>
+      <div class="lang-text">Manage finished rice inventory, commercial sales, process-rice movements, and charity distributions with full seasonal tracking.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">موجودی، فروش، فرآوری و خیرات برنج</div>
+      <div class="lang-text">موجودی برنج آماده، فروش تجارتی، انتقال برنج فرآوری و توزیع خیراتی را با پیگیری کامل فصلی مدیریت کنید.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">ذخیره، پلور، پروسس او خیرات وریژې</div>
+      <div class="lang-text">د چمتو وریجو ذخیره، سوداګریز پلور، د پروسس حرکتونه او خیراتي ویش د موسم بشپړ تعقیب سره اداره کړئ.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">10</span></div>
+</section>
+
+<!-- 11 STORE -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 09 · By-products</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Store</div>
+          <div class="nav-item">Short green</div>
+          <div class="nav-item">Rejection</div>
+          <div class="nav-item">Broken rice</div>
+          <div class="nav-item">Waste</div>
+        </div>
+        <div class="ui-main">
+          <h3>Store Dashboard</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Broken rice</div><div class="v">7.4 t</div></div>
+            <div class="kpi"><div class="l">Short green</div><div class="v">3.1 t</div></div>
+            <div class="kpi"><div class="l">Waste</div><div class="v">1.6 t</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Type</th><th>In</th><th>Sold</th><th>Left</th></tr></thead>
+            <tbody>
+              <tr><td>Broken rice</td><td>9.0 t</td><td>1.6 t</td><td>7.4 t</td></tr>
+              <tr><td>Rejection</td><td>2.2 t</td><td>0.4 t</td><td>1.8 t</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Secondary products</div>
+    <h2>Store (By-products)</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Track short green, rejection, broken rice, waste</div>
+      <div class="lang-text">Each by-product has its own stock and sales flow so nothing from milling is lost in accounting or inventory.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">پیگیری سبز کوتاه، رد شده، برنج شکسته و ضایعات</div>
+      <div class="lang-text">هر محصول فرعی موجودی و فروش جدا دارد تا هیچ خروجی آسیاب در حسابداری یا گدام گم نشود.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">لنډ شین، رد شوی، مات وریژې او ضایعات تعقیب</div>
+      <div class="lang-text">هر فرعي محصول خپله ذخیره او پلور لري ترڅو د آسیاب هیڅ محصول په حساب یا ګودام کې ورک نه شي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">11</span></div>
+</section>
+
+<!-- 12 EXPENSES & CASH -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 10 · Finance</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Expenses</div>
+          <div class="nav-item">Cash</div>
+          <div class="nav-item">Currencies</div>
+          <div class="nav-item">Categories</div>
+        </div>
+        <div class="ui-main">
+          <h3>Expenses &amp; Cash</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Expenses</div><div class="v">485K</div></div>
+            <div class="kpi"><div class="l">Cash in</div><div class="v">920K</div></div>
+            <div class="kpi"><div class="l">Cash out</div><div class="v">610K</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Item</th><th>Category</th><th>Currency</th><th>Amount</th></tr></thead>
+            <tbody>
+              <tr><td>Fuel</td><td>Operations</td><td>AFN</td><td>24,000</td></tr>
+              <tr><td>Labor</td><td>Payroll</td><td>AFN</td><td>85,000</td></tr>
+              <tr><td>Receipt</td><td>Sale settle</td><td>USD</td><td>1,200</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Money control</div>
+    <h2>Expenses, Currencies &amp; Cash</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Record costs and cash movement by currency</div>
+      <div class="lang-text">Expense categories, multi-currency support, and cash transactions give finance teams a clear season balance of money in and out.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">ثبت مصارف و حرکت نقد به اساس اسعار</div>
+      <div class="lang-text">کتگوری مصارف، پشتیبانی چنداسعاری و معاملات نقد به تیم مالی بیلانس واضح ورود و خروج پول فصل را می‌دهد.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د اسعارو له مخې لګښتونه او نغدي حرکت ثبت</div>
+      <div class="lang-text">د لګښتونو کټګورۍ، څو اسعاري ملاتړ او نغدي معاملات مالي ټیم ته د موسم د پیسو راتللو او تللو روښانه بیلانس ورکوي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">12</span></div>
+</section>
+
+<!-- 13 PEOPLE -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 11 · People &amp; partners</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item active">Employees</div>
+          <div class="nav-item">Investors</div>
+          <div class="nav-item">Jwali</div>
+          <div class="nav-item">Sarafi</div>
+        </div>
+        <div class="ui-main">
+          <h3>Employees · Investors · Jwali · Sarafi</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Employees</div><div class="v">27</div></div>
+            <div class="kpi"><div class="l">Investors</div><div class="v">6</div></div>
+            <div class="kpi"><div class="l">Partners</div><div class="v">11</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Module</th><th>Purpose</th><th>Accounts</th></tr></thead>
+            <tbody>
+              <tr><td>Employees</td><td>Salary &amp; ledger</td><td><span class="pill">Yes</span></td></tr>
+              <tr><td>Investors</td><td>Capital tracking</td><td><span class="pill">Yes</span></td></tr>
+              <tr><td>Jwali / Sarafi</td><td>Partner balances</td><td><span class="pill">Yes</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">HR &amp; partner accounts</div>
+    <h2>Employees, Investors, Jwali &amp; Sarafi</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">People and partner ledgers in one system</div>
+      <div class="lang-text">Manage employee salaries and accounts, investor capital, plus Jwali and Sarafi partner ledgers for settlements and balances.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">حساب کارمندان و شرکا در یک سیستم</div>
+      <div class="lang-text">معاش و حساب کارمندان، سرمایه سرمایه‌گذاران، و دفتر جولی و صرافی را برای تسویه و بیلانس مدیریت کنید.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د کارکوونکو او شریکانو حسابونه په یوه سیسټم کې</div>
+      <div class="lang-text">د کارکوونکو معاش او حساب، د پانګوالو پانګه، او د جوالي او صرافي دفترونه د تصفیې او بیلانس لپاره اداره کړئ.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">13</span></div>
+</section>
+
+<!-- 14 REPORTS -->
+<section class="slide feature">
+  <div class="feature-visual">
+    <div class="badge">Feature 12 · Insights</div>
+    <div class="ui-frame">
+      <div class="ui-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+      <div class="ui-body">
+        <div class="ui-side">
+          <div class="ui-logo"><img src="screenshots/logo.png" alt="" /><strong>Yousuf Keyhan</strong></div>
+          <div class="nav-item">Dashboard</div>
+          <div class="nav-item active">Reports</div>
+          <div class="nav-item">Summary</div>
+        </div>
+        <div class="ui-main">
+          <h3>Reports Summary</h3>
+          <div class="kpi-row">
+            <div class="kpi"><div class="l">Intake</div><div class="v">210 t</div></div>
+            <div class="kpi"><div class="l">Processed</div><div class="v">168 t</div></div>
+            <div class="kpi"><div class="l">Sold</div><div class="v">94 t</div></div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Report</th><th>Scope</th><th>Export</th></tr></thead>
+            <tbody>
+              <tr><td>Season summary</td><td>Current season</td><td><span class="pill">PDF / view</span></td></tr>
+              <tr><td>Stock overview</td><td>Paddy + rice</td><td><span class="pill">Live</span></td></tr>
+              <tr><td>Finance snapshot</td><td>Cash + expenses</td><td><span class="pill">Live</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="feature-copy">
+    <div class="badge">Management reporting</div>
+    <h2>Reports</h2>
+    <div class="lang-block">
+      <div class="lang-label">English</div>
+      <div class="lang-title">Season summaries for decision makers</div>
+      <div class="lang-text">Review consolidated operational and financial summaries so owners and managers can monitor performance and close seasons with confidence.</div>
+    </div>
+    <div class="lang-block dr rtl">
+      <div class="lang-label">دری</div>
+      <div class="lang-title">خلاصه‌های فصل برای تصمیم‌گیران</div>
+      <div class="lang-text">خلاصه‌های عملیاتی و مالی یکپارچه را ببینید تا مالکان و مدیران عملکرد را نظارت کنند و فصل را با اطمینان ببندند.</div>
+    </div>
+    <div class="lang-block ps rtl">
+      <div class="lang-label">پښتو</div>
+      <div class="lang-title">د پرېکړه کوونکو لپاره موسمي لنډیزونه</div>
+      <div class="lang-text">یوځای شوي عملیاتي او مالي لنډیزونه وګورئ ترڅو خاوندان او مدیران فعالیت وڅاري او موسم په باور سره وتړي.</div>
+    </div>
+  </div>
+  <div class="footer-bar"><span>Yousuf Keyhan MIS · Feature Guide</span><span class="page-no">14</span></div>
+</section>
+
+<!-- 15 CLOSE -->
+<section class="slide close">
+  <img src="screenshots/logo.png" alt="Logo" />
+  <h2>Yousuf Keyhan MIS</h2>
+  <p>End-to-end rice process management — from paddy intake to sales, finance, people, and reports — in one secure admin workspace.</p>
+  <div class="tri">
+    <div class="rtl">از ورود شالی تا فروش برنج، مالی، کارمندان و گزارش‌ها — همه در یک سیستم مدیریتی امن.</div>
+    <div class="rtl">له شلتوک ننوت څخه تر وریجو پلور، مالي، کارکوونکو او راپورونو پورې — ټول په یوه خوندي مدیریتي سیسټم کې.</div>
+    <div>Developed by Mazal Technology IT &amp; Digital Solutions</div>
+  </div>
+</section>
+
+</body>
+</html>

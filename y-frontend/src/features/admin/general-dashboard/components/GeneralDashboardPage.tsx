@@ -466,30 +466,178 @@ export function GeneralDashboardPage() {
           </motion.section>
         ) : null}
 
-        <motion.section variants={sectionVariants} className="space-y-2">
-          <h3 className="text-sm font-semibold">{t("common:general_dashboard_amounts_owed_title")}</h3>
-          <Card className="py-0 shadow-none">
-            <CardContent className="grid gap-2 px-3 py-3 sm:grid-cols-2">
-              <div className="rounded-md border px-3 py-2">
-                <p className="text-[11px] text-muted-foreground">{t("sidebar:rice_warehouse:dashboard")}</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
-                  {formatAmount(data.riceWarehouse?.summary.combinedRemainingAmount, locale)}
-                </p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
-                  {t("common:general_dashboard_amounts_owed_rice_hint")}
-                </p>
-              </div>
-              <div className="rounded-md border px-3 py-2">
-                <p className="text-[11px] text-muted-foreground">{t("sidebar:paddy_warehouse:dashboard")}</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
-                  {formatAmount(data.paddyWarehouse?.companyOwned.remainingAmount, locale)}
-                </p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
-                  {t("common:general_dashboard_amounts_owed_paddy_hint")}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+        <motion.section variants={sectionVariants} className="w-full space-y-3">
+          <div className="w-full">
+            <h3 className="text-sm font-semibold">{t("common:general_dashboard_dues_title")}</h3>
+            <p className="text-xs text-muted-foreground">
+              {t("common:general_dashboard_dues_description")}
+            </p>
+          </div>
+
+          <div className="w-full space-y-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t("common:general_dashboard_due_balances_title")}
+            </h4>
+            <Card className="w-full py-0 shadow-none">
+              <CardContent className="grid w-full gap-2 px-3 py-3 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="rounded-md border px-3 py-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("common:general_dashboard_due_balance_total")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums leading-tight text-amber-700 dark:text-amber-400">
+                    {formatAmount(
+                      Number(data.riceWarehouse?.summary.combinedRemainingAmount ?? 0) +
+                        Number(data.paddyWarehouse?.companyOwned.remainingAmount ?? 0),
+                      locale,
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {t("common:general_dashboard_due_balance_total_hint")}
+                  </p>
+                </div>
+                <div className="rounded-md border px-3 py-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("common:general_dashboard_due_balance_rice_sales")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                    {formatAmount(data.riceWarehouse?.summary.buyerSalesRemainingAmount, locale)}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {t("common:general_dashboard_due_balance_rice_sales_hint")}
+                  </p>
+                </div>
+                <div className="rounded-md border px-3 py-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("common:general_dashboard_due_balance_rice_warehouse")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                    {formatAmount(data.riceWarehouse?.summary.remainingAmount, locale)}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {t("common:general_dashboard_amounts_owed_rice_hint")}
+                  </p>
+                </div>
+                <div className="rounded-md border px-3 py-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("common:general_dashboard_due_balance_paddy")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                    {formatAmount(data.paddyWarehouse?.companyOwned.remainingAmount, locale)}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {t("common:general_dashboard_amounts_owed_paddy_hint")}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="w-full space-y-2">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              {t("common:general_dashboard_rice_due_title")}
+            </h4>
+            <Card className="w-full py-0 shadow-none">
+              <CardContent className="grid w-full gap-2 px-3 py-3 sm:grid-cols-3">
+                <div className="rounded-md border border-amber-200/80 bg-amber-50/50 px-3 py-2 dark:border-amber-900/50 dark:bg-amber-950/20">
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("common:general_dashboard_rice_due_to_issue")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums leading-tight text-amber-800 dark:text-amber-300">
+                    {formatWeightFromKg(
+                      Number(data.riceWarehouse?.summary.totalFarmerRiceToIssueKg ?? 0),
+                      t,
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {t("common:general_dashboard_rice_due_to_issue_hint")}
+                  </p>
+                </div>
+                <div className="rounded-md border px-3 py-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("common:rice_dashboard_farmer_rice_obligation")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                    {formatWeightFromKg(
+                      Number(data.riceWarehouse?.summary.totalFarmerRiceObligationKg ?? 0),
+                      t,
+                    )}
+                  </p>
+                </div>
+                <div className="rounded-md border px-3 py-2">
+                  <p className="text-[11px] text-muted-foreground">
+                    {t("common:rice_dashboard_farmer_rice_returned")}
+                  </p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                    {formatWeightFromKg(
+                      Number(data.riceWarehouse?.summary.totalFarmerRiceReturnedKg ?? 0),
+                      t,
+                    )}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="w-full py-0 shadow-none">
+              <CardHeader className="gap-0.5 px-4 pb-0 pt-3">
+                <CardTitle className="text-sm">
+                  {t("common:general_dashboard_rice_due_by_variety")}
+                </CardTitle>
+                <CardDescription className="text-[11px]">
+                  {t("common:general_dashboard_rice_due_by_variety_hint")}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="w-full px-0 pb-2 pt-2">
+                {(() => {
+                  const riceDueRows = (data.riceWarehouse?.varietyBreakdown ?? []).filter(
+                    (row) => Number(row.farmerRiceToIssueKg) > 0,
+                  );
+                  if (riceDueRows.length === 0) {
+                    return (
+                      <p className="px-4 py-6 text-center text-xs text-muted-foreground">
+                        {t("common:general_dashboard_rice_due_empty")}
+                      </p>
+                    );
+                  }
+                  return (
+                    <div className="w-full overflow-x-auto">
+                      <Table className="w-full">
+                        <TableHeader>
+                          <TableRow className="bg-muted/40 hover:bg-muted/40">
+                            <TableHead>{t("common:variety")}</TableHead>
+                            <TableHead className="text-right">
+                              {t("common:rice_dashboard_farmer_rice_obligation")}
+                            </TableHead>
+                            <TableHead className="text-right">
+                              {t("common:rice_dashboard_farmer_rice_returned")}
+                            </TableHead>
+                            <TableHead className="text-right">
+                              {t("common:general_dashboard_rice_due_to_issue")}
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {riceDueRows.map((row) => (
+                            <TableRow key={row.variety}>
+                              <TableCell className="font-medium">{row.variety}</TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatWeightFromKg(Number(row.farmerRiceObligationKg), t)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {formatWeightFromKg(Number(row.farmerRiceReturnedKg), t)}
+                              </TableCell>
+                              <TableCell className="text-right font-semibold tabular-nums text-amber-700 dark:text-amber-400">
+                                {formatWeightFromKg(Number(row.farmerRiceToIssueKg), t)}
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  );
+                })()}
+              </CardContent>
+            </Card>
+          </div>
         </motion.section>
 
         {(hasPaidOnBehalfTransfers || hasReceivedOnBehalfTransfers) ? (

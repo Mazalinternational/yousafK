@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Mazal Invoice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --orange: #f15b22;
+    --orange-soft: #f15922;
+    --blue: #3953a4;
+    --ink: #231e20;
+    --line: #f15a22;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @page {
+    size: 210mm 148mm;
+    margin: 0;
+  }
+
+  html, body {
+    width: 210mm;
+    height: 148mm;
+    font-family: "Poppins", sans-serif;
+    color: var(--ink);
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .page {
+    width: 210mm;
+    height: 148mm;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  /* HEADER */
+  .header {
+    height: 32mm;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1.15fr;
+    align-items: center;
+    padding: 0 8mm;
+    position: relative;
+  }
+
+  .header::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 1.2px;
+    background: var(--orange);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+  }
+
+  .brand img {
+    height: 16mm;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .title-wrap {
+    display: flex;
+    justify-content: center;
+  }
+
+  .title {
+    background: var(--orange);
+    color: #fff;
+    font-weight: 600;
+    font-size: 22pt;
+    letter-spacing: 0.5px;
+    padding: 4.5mm 10mm 5mm;
+    border-radius: 0 0 10px 10px;
+    line-height: 1;
+    margin-top: -2mm;
+  }
+
+  .contacts {
+    justify-self: end;
+    display: grid;
+    gap: 1.6mm;
+    font-size: 8pt;
+    color: var(--orange);
+    font-weight: 400;
+  }
+
+  .contacts div {
+    display: flex;
+    align-items: center;
+    gap: 2.2mm;
+    white-space: nowrap;
+  }
+
+  .icon {
+    width: 4.2mm;
+    height: 4.2mm;
+    border-radius: 50%;
+    background: var(--orange);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .icon svg {
+    width: 2.4mm;
+    height: 2.4mm;
+    fill: #fff;
+  }
+
+  /* BODY */
+  .body {
+    padding: 6mm 9mm 0;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4.5mm;
+    font-size: 10pt;
+  }
+
+  .meta .field {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+  }
+
+  .dots {
+    border-bottom: 1.5px dotted var(--orange);
+    flex: 1;
+    min-width: 28mm;
+    height: 4.2mm;
+  }
+
+  .dots.short { min-width: 10mm; flex: 0 0 10mm; }
+  .dots.date { min-width: 8mm; flex: 0 0 8mm; }
+  .dots.invno { min-width: 28mm; flex: 0 0 32mm; }
+
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10mm;
+  }
+
+  .col {
+    display: grid;
+    gap: 3.8mm;
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: 2.5mm;
+    font-size: 10pt;
+    font-weight: 400;
+  }
+
+  .row label {
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .row .dots { flex: 1; }
+
+  .checks {
+    display: grid;
+    gap: 2.8mm;
+    margin-top: 1mm;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 3mm;
+    font-size: 10pt;
+  }
+
+  .box {
+    width: 4.2mm;
+    height: 4.2mm;
+    border: 1.6px solid var(--orange);
+    border-radius: 1px;
+    flex: none;
+    background: #fff;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 2.5mm;
+    flex-wrap: wrap;
+    font-size: 10pt;
+  }
+
+  .status-row .item {
+    display: flex;
+    align-items: center;
+    gap: 1.8mm;
+  }
+
+  .sig {
+    margin-top: 7mm;
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 4mm;
+  }
+
+  .sig .block {
+    width: 70mm;
+    text-align: center;
+  }
+
+  .sig .line {
+    border-bottom: 1.5px dotted var(--orange);
+    height: 8mm;
+    margin-bottom: 1.5mm;
+  }
+
+  .sig .caption {
+    font-size: 10pt;
+  }
+
+  .note {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 14mm;
+    text-align: center;
+    font-size: 7.5pt;
+    color: var(--ink);
+  }
+
+  /* FOOTER */
+  .footer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 11mm;
+    background: var(--blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2.5mm;
+    font-size: 8pt;
+  }
+
+  .pin {
+    width: 5mm;
+    height: 5mm;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .pin svg {
+    width: 2.8mm;
+    height: 2.8mm;
+    fill: #fff;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <img src="mazal-logo.png" alt="Mazal Technology Services Company" />
+      </div>
+      <div class="title-wrap">
+        <div class="title">INVOICE</div>
+      </div>
+      <div class="contacts">
+        <div>
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1L6.6 10.8z"/></svg>
+          </span>
+          +93 709 054 584
+        </div>
+        <div>
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5L4 8V6l8 5 8-5v2z"/></svg>
+          </span>
+          info@mazalinternational.com
+        </div>
+        <div>
+          <span class="icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm7.9 9h-3.2c-.2-2.3-.8-4.4-1.7-6 2.5 1 4.4 3.2 4.9 6zM12 4c1.2 1.6 2.1 3.7 2.4 7H9.6C9.9 7.7 10.8 5.6 12 4zM4.1 13h3.2c.2 2.3.8 4.4 1.7 6-2.5-1-4.4-3.2-4.9-6zm3.2-2H4.1c.5-2.8 2.4-5 4.9-6-.9 1.6-1.5 3.7-1.7 6zM12 20c-1.2-1.6-2.1-3.7-2.4-7h4.8c-.3 3.3-1.2 5.4-2.4 7zm2.9-1c.9-1.6 1.5-3.7 1.7-6h3.2c-.5 2.8-2.4 5-4.9 6z"/></svg>
+          </span>
+          www.mazalinternational.com
+        </div>
+      </div>
+    </header>
+
+    <main class="body">
+      <div class="meta">
+        <div class="field">
+          <span>Invoice No:</span>
+          <span class="dots invno"></span>
+        </div>
+        <div class="field">
+          <span>Date:</span>
+          <span class="dots date"></span>
+          <span>/</span>
+          <span class="dots date"></span>
+          <span>/</span>
+          <span class="dots date"></span>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="col">
+          <div class="row"><label>Student Name:</label><span class="dots"></span></div>
+          <div class="row"><label>Student ID:</label><span class="dots"></span></div>
+          <div class="row"><label>Course:</label><span class="dots"></span></div>
+          <div class="row"><label>Course Duration:</label><span class="dots"></span></div>
+          <div class="row"><label>Class Time:</label><span class="dots"></span></div>
+          <div class="row"><label>Trainer:</label><span class="dots"></span></div>
+
+          <div class="checks">
+            <div class="check"><span class="box"></span> Course Fee</div>
+            <div class="check"><span class="box"></span> Registration Fee</div>
+            <div class="check"><span class="box"></span> Exam Fee</div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="row"><label>Amount:</label><span class="dots"></span></div>
+          <div class="row"><label>Amount in Word:</label><span class="dots"></span></div>
+          <div class="row"><label>Discount:</label><span class="dots"></span></div>
+          <div class="row"><label>TOTAL AMOUNT:</label><span class="dots"></span></div>
+
+          <div class="status-row">
+            <span>Payment Status:</span>
+            <span class="item"><span class="box"></span> PAID</span>
+            <span class="item"><span class="box"></span> PARTIAL</span>
+            <span class="item"><span class="box"></span> DUE</span>
+          </div>
+
+          <div class="row"><label>Balance Due:</label><span class="dots"></span></div>
+
+          <div class="sig">
+            <div class="block">
+              <div class="line"></div>
+              <div class="caption">Authorized Signature</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <p class="note">Fees once paid are non-refundable.  This receipt is valid for official use only.</p>
+
+    <footer class="footer">
+      <span class="pin">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5c-1.4 0-2.5-1.1-2.5-2.5S10.6 6.5 12 6.5s2.5 1.1 2.5 2.5S13.4 11.5 12 11.5z"/></svg>
+      </span>
+      House No 16, 4th Street, 13th Road, Wazir Akbar Khan, Kabul 1007
+    </footer>
+  </div>
+</body>
+</html>
