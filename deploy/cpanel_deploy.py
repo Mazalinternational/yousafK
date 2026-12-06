@@ -104,7 +104,8 @@ def main() -> None:
         HOST,
         username=USER,
         pkey=key,
-        timeout=45,
+        timeout=120,
+        banner_timeout=120,
         look_for_keys=False,
         allow_agent=False,
     )

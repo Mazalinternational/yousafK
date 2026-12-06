@@ -357,6 +357,12 @@ export function GeneralDashboardPage() {
 
   const currencyRows = buildCurrencyCashFlowRows(data);
   const buyerTransferRows = data.buyerTransfersSummary?.byCurrency ?? [];
+  const sumDueRows = (rows: SeasonDuesSummary["buyerSalesDueByCustomer"] = []) =>
+    rows.reduce((total, row) => total + Number(row.remainingAmount ?? 0), 0);
+  const buyerSalesDueTotal = sumDueRows(data.duesSummary?.buyerSalesDueByCustomer);
+  const riceWarehouseDueTotal = sumDueRows(data.duesSummary?.riceWarehouseDueByCustomer);
+  const paddyPurchaseDueTotal = sumDueRows(data.duesSummary?.paddyPurchaseDueByCustomer);
+  const dueBalancesTotal = buyerSalesDueTotal + riceWarehouseDueTotal + paddyPurchaseDueTotal;
   const hasPaidOnBehalfTransfers = buyerTransferRows.some(
     (row) => Number(row.paidOnBehalfTotal) > 0,
   );
@@ -738,11 +744,7 @@ export function GeneralDashboardPage() {
                     {t("common:general_dashboard_due_balance_total")}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums leading-tight text-amber-700 dark:text-amber-400">
-                    {formatAmount(
-                      Number(data.riceWarehouse?.summary.combinedRemainingAmount ?? 0) +
-                        Number(data.paddyWarehouse?.companyOwned.remainingAmount ?? 0),
-                      locale,
-                    )}
+                    {formatAmount(dueBalancesTotal, locale)}
                   </p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
                     {t("common:general_dashboard_due_balance_total_hint")}
@@ -753,7 +755,7 @@ export function GeneralDashboardPage() {
                     {t("common:general_dashboard_due_balance_rice_sales")}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
-                    {formatAmount(data.riceWarehouse?.summary.buyerSalesRemainingAmount, locale)}
+                    {formatAmount(buyerSalesDueTotal, locale)}
                   </p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
                     {t("common:general_dashboard_due_balance_rice_sales_hint")}
@@ -764,7 +766,7 @@ export function GeneralDashboardPage() {
                     {t("common:general_dashboard_due_balance_rice_warehouse")}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
-                    {formatAmount(data.riceWarehouse?.summary.remainingAmount, locale)}
+                    {formatAmount(riceWarehouseDueTotal, locale)}
                   </p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
                     {t("common:general_dashboard_amounts_owed_rice_hint")}
@@ -775,7 +777,7 @@ export function GeneralDashboardPage() {
                     {t("common:general_dashboard_due_balance_paddy")}
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
-                    {formatAmount(data.paddyWarehouse?.companyOwned.remainingAmount, locale)}
+                    {formatAmount(paddyPurchaseDueTotal, locale)}
                   </p>
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
                     {t("common:general_dashboard_amounts_owed_paddy_hint")}

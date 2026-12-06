@@ -1892,71 +1892,182 @@ export class CustomerLedgerService {
       resolvedSeasonId = activeSeason.id;
     }
 
-    const [farmerEntries, riceSales, riceWarehouseRows, paddyWarehouseRows] =
-      await Promise.all([
-        this.customerLedgerEntryModel.findMany({
-          where: {
-            entryType: { in: ['farmer_obligation', 'farmer_rice_return'] },
-            customer: { seasonId: resolvedSeasonId, type: 'paddy_farmer' },
-          },
-          select: {
-            entryType: true,
-            riceVariety: true,
-            riceQuantity: true,
-            unit: true,
-            riceStockFulfilledAt: true,
-            customer: {
-              select: {
-                id: true,
-                name: true,
-              },
+    const warehouseSelect = {
+      id: true,
+      billNo: true,
+      variety: true,
+      quantity: true,
+      unit: true,
+      totalAmount: true,
+      paidAmount: true,
+      remainingAmount: true,
+      paymentType: true,
+      paymentChannel: true,
+      sarafId: true,
+      sarafLedgerCurrencyId: true,
+      receivedDate: true,
+      notes: true,
+      createdAt: true,
+      updatedAt: true,
+      saraf: { select: { id: true, name: true } },
+      sarafLedgerCurrency: {
+        select: { id: true, code: true, name: true },
+      },
+    } as const;
+
+    const buyerSaleSelect = {
+      id: true,
+      billNo: true,
+      riceVariety: true,
+      quantity: true,
+      unit: true,
+      fromStockWeightKg: true,
+      oversoldWeightKg: true,
+      totalAmount: true,
+      loadingAmount: true,
+      loadingPaymentChannel: true,
+      loadingSarafId: true,
+      loadingCurrencyId: true,
+      riceBagsAmount: true,
+      bagsPaymentChannel: true,
+      bagsSarafId: true,
+      bagsCurrencyId: true,
+      paidAmount: true,
+      remainingAmount: true,
+      paymentType: true,
+      paymentChannel: true,
+      sarafId: true,
+      sarafLedgerCurrencyId: true,
+      saleDate: true,
+      notes: true,
+      createdAt: true,
+      updatedAt: true,
+      saraf: { select: { id: true, name: true } },
+      loadingSaraf: { select: { id: true, name: true } },
+      bagsSaraf: { select: { id: true, name: true } },
+      sarafLedgerCurrency: { select: { id: true, code: true, name: true } },
+      loadingCurrency: { select: { id: true, code: true, name: true } },
+      bagsCurrency: { select: { id: true, code: true, name: true } },
+    } as const;
+
+    const storeSaleSelect = {
+      id: true,
+      billNo: true,
+      storeType: true,
+      variety: true,
+      soldWeight: true,
+      unit: true,
+      soldWeightKg: true,
+      fromStockWeightKg: true,
+      oversoldWeightKg: true,
+      saleAmount: true,
+      loadingAmount: true,
+      loadingPaymentChannel: true,
+      loadingSarafId: true,
+      loadingCurrencyId: true,
+      riceBagsAmount: true,
+      bagsPaymentChannel: true,
+      bagsSarafId: true,
+      bagsCurrencyId: true,
+      paymentType: true,
+      paidAmount: true,
+      remainingAmount: true,
+      paymentChannel: true,
+      sarafId: true,
+      sarafLedgerCurrencyId: true,
+      saleDate: true,
+      notes: true,
+      createdAt: true,
+      updatedAt: true,
+      saraf: { select: { id: true, name: true } },
+      loadingSaraf: { select: { id: true, name: true } },
+      bagsSaraf: { select: { id: true, name: true } },
+      sarafLedgerCurrency: { select: { id: true, code: true, name: true } },
+      loadingCurrency: { select: { id: true, code: true, name: true } },
+      bagsCurrency: { select: { id: true, code: true, name: true } },
+    } as const;
+
+    const [
+      farmerEntries,
+      buyers,
+      riceSellers,
+      paddySellers,
+      riceWarehouses,
+    ] = await Promise.all([
+      this.customerLedgerEntryModel.findMany({
+        where: {
+          entryType: { in: ['farmer_obligation', 'farmer_rice_return'] },
+          customer: { seasonId: resolvedSeasonId, type: 'paddy_farmer' },
+        },
+        select: {
+          entryType: true,
+          riceVariety: true,
+          riceQuantity: true,
+          unit: true,
+          riceStockFulfilledAt: true,
+          customer: { select: { id: true, name: true } },
+        },
+      }),
+      this.customerModel.findMany({
+        where: {
+          seasonId: resolvedSeasonId,
+          type: { in: ['buyer', 'process_production_buyer'] },
+        },
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          ledger: {
+            select: {
+              entries: { select: ledgerEntrySelect },
             },
           },
-        }),
-        this.prisma.riceSale.findMany({
-          where: {
-            seasonId: resolvedSeasonId,
-            remainingAmount: { gt: 0 },
-          },
-          select: {
-            remainingAmount: true,
-            buyerCustomerId: true,
-            buyerCustomer: {
-              select: {
-                id: true,
-                name: true,
-              },
+          riceSales: { select: buyerSaleSelect },
+          storeVarietySales: { select: storeSaleSelect },
+        },
+      }),
+      this.customerModel.findMany({
+        where: { seasonId: resolvedSeasonId, type: 'rice_seller' },
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          ledger: {
+            select: {
+              entries: { select: ledgerEntrySelect },
             },
           },
-        }),
-        this.riceWarehouseModel.findMany({
-          where: {
-            seasonId: resolvedSeasonId,
-            remainingAmount: { gt: 0 },
-          },
-          select: {
-            remainingAmount: true,
-            ownerName: true,
-            customerId: true,
-            customer: {
-              select: {
-                id: true,
-                name: true,
-              },
+        },
+      }),
+      this.customerModel.findMany({
+        where: { seasonId: resolvedSeasonId, type: 'paddy_seller' },
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          ledger: {
+            select: {
+              entries: { select: ledgerEntrySelect },
             },
           },
-        }),
-        this.companyOwnedPaddyWarehouseModel.findMany({
-          where: {
-            seasonId: resolvedSeasonId,
-            remainingAmount: { gt: 0 },
+          enteringPaddies: {
+            select: {
+              companyOwnedPaddyWarehouse: { select: warehouseSelect },
+            },
           },
-          select: {
-            remainingAmount: true,
-            ownerName: true,
-          },
-        }),
-      ]);
+        },
+      }),
+      this.riceWarehouseModel.findMany({
+        where: {
+          seasonId: resolvedSeasonId,
+          customerId: { not: null },
+        },
+        select: {
+          ...warehouseSelect,
+          customerId: true,
+        },
+      }),
+    ]);
 
     type FarmerBucket = {
       customerId: string;
@@ -2016,95 +2127,179 @@ export class CustomerLedgerService {
       .filter((row) => Number(row.toIssueKg) > 0)
       .sort((left, right) => Number(right.toIssueKg) - Number(left.toIssueKg));
 
-    type MoneyBucket = {
-      key: string;
-      customerId: string | null;
-      customerName: string;
-      remainingAmount: Prisma.Decimal;
+    const sumOutstanding = (
+      summary: { outstandingAmount?: string | null; buyerByCurrency?: Array<{ outstandingAmount: string }>; byCurrency?: Array<{ amountWeOweSeller?: string; outstandingAmount?: string }> },
+      seller = false,
+    ) => {
+      if (seller) {
+        const rows = summary.byCurrency ?? [];
+        if (rows.length > 0) {
+          return rows.reduce(
+            (acc, row) =>
+              acc.plus(
+                new Prisma.Decimal(
+                  row.amountWeOweSeller ?? row.outstandingAmount ?? 0,
+                ),
+              ),
+            new Prisma.Decimal(0),
+          );
+        }
+      } else {
+        const rows = summary.buyerByCurrency ?? [];
+        if (rows.length > 0) {
+          return rows.reduce(
+            (acc, row) => acc.plus(new Prisma.Decimal(row.outstandingAmount ?? 0)),
+            new Prisma.Decimal(0),
+          );
+        }
+      }
+
+      return new Prisma.Decimal(summary.outstandingAmount ?? 0);
     };
 
-    const buyerBuckets = new Map<string, MoneyBucket>();
-    for (const sale of riceSales) {
-      const customerId = sale.buyerCustomer?.id
-        ? String(sale.buyerCustomer.id)
-        : sale.buyerCustomerId
-          ? String(sale.buyerCustomerId)
-          : null;
-      const customerName =
-        sale.buyerCustomer?.name?.trim() || 'Unknown buyer';
-      const key = customerId ?? `name:${customerName}`;
-      if (!buyerBuckets.has(key)) {
-        buyerBuckets.set(key, {
-          key,
-          customerId,
-          customerName,
-          remainingAmount: new Prisma.Decimal(0),
-        });
-      }
-      buyerBuckets.get(key)!.remainingAmount = buyerBuckets
-        .get(key)!
-        .remainingAmount.plus(new Prisma.Decimal(sale.remainingAmount));
-    }
-
-    const riceWarehouseBuckets = new Map<string, MoneyBucket>();
-    for (const row of riceWarehouseRows) {
-      const customerId = row.customer?.id
-        ? String(row.customer.id)
-        : row.customerId
-          ? String(row.customerId)
-          : null;
-      const customerName =
-        row.customer?.name?.trim() || row.ownerName?.trim() || 'Unknown seller';
-      const key = customerId ?? `name:${customerName}`;
-      if (!riceWarehouseBuckets.has(key)) {
-        riceWarehouseBuckets.set(key, {
-          key,
-          customerId,
-          customerName,
-          remainingAmount: new Prisma.Decimal(0),
-        });
-      }
-      riceWarehouseBuckets.get(key)!.remainingAmount = riceWarehouseBuckets
-        .get(key)!
-        .remainingAmount.plus(new Prisma.Decimal(row.remainingAmount));
-    }
-
-    const paddyBuckets = new Map<string, MoneyBucket>();
-    for (const row of paddyWarehouseRows) {
-      const customerName = row.ownerName?.trim() || 'Unknown seller';
-      const key = `name:${customerName}`;
-      if (!paddyBuckets.has(key)) {
-        paddyBuckets.set(key, {
-          key,
-          customerId: null,
-          customerName,
-          remainingAmount: new Prisma.Decimal(0),
-        });
-      }
-      paddyBuckets.get(key)!.remainingAmount = paddyBuckets
-        .get(key)!
-        .remainingAmount.plus(new Prisma.Decimal(row.remainingAmount));
-    }
-
-    const mapMoneyRows = (buckets: Map<string, MoneyBucket>) =>
-      Array.from(buckets.values())
-        .map((bucket) => ({
-          customerId: bucket.customerId,
-          customerName: bucket.customerName,
-          remainingAmount: bucket.remainingAmount.toFixed(2),
-        }))
-        .filter((row) => Number(row.remainingAmount) > 0)
-        .sort(
-          (left, right) =>
-            Number(right.remainingAmount) - Number(left.remainingAmount),
+    const buyerSalesDueByCustomer = buyers
+      .map((customer: any) => {
+        const persistedEntries = (customer.ledger?.entries ?? []).map((entry: any) =>
+          this.serializeLedgerEntry(entry),
         );
+        const buyerRiceSaleEntries = (customer.riceSales ?? []).flatMap((sale: any) =>
+          this.serializeBuyerRiceSaleLedgerEntries(sale),
+        );
+        const storeVarietySaleEntries = (customer.storeVarietySales ?? []).flatMap(
+          (sale: any) => this.serializeProcessProductionStoreSaleLedgerEntries(sale),
+        );
+        const entries = this.sortLedgerEntriesDesc([
+          ...buyerRiceSaleEntries,
+          ...storeVarietySaleEntries,
+          ...persistedEntries,
+        ]);
+        const summary = this.buildBuyerSummary(entries);
+        const remainingAmount = sumOutstanding(summary, false);
+
+        return {
+          customerId: String(customer.id),
+          customerName: customer.name?.trim() || 'Unknown buyer',
+          remainingAmount: remainingAmount.toFixed(2),
+        };
+      })
+      .filter((row) => Number(row.remainingAmount) > 0)
+      .sort(
+        (left, right) =>
+          Number(right.remainingAmount) - Number(left.remainingAmount),
+      );
+
+    const riceWarehousesByCustomer = new Map<string, any[]>();
+    for (const warehouse of riceWarehouses) {
+      if (!warehouse.customerId) {
+        continue;
+      }
+      const key = String(warehouse.customerId);
+      if (!riceWarehousesByCustomer.has(key)) {
+        riceWarehousesByCustomer.set(key, []);
+      }
+      riceWarehousesByCustomer.get(key)!.push(warehouse);
+    }
+
+    const allSellerPaddyIds = paddySellers.flatMap((customer: any) =>
+      (customer.enteringPaddies ?? [])
+        .map(
+          (entering: { companyOwnedPaddyWarehouse?: { id: bigint } | null }) =>
+            entering.companyOwnedPaddyWarehouse?.id,
+        )
+        .filter((id: bigint | undefined): id is bigint => id != null),
+    );
+    const allSellerRiceIds = riceWarehouses.map(
+      (warehouse: { id: bigint }) => warehouse.id,
+    );
+    const warehouseBasePaidMaps = await this.loadWarehouseBasePaidAmounts(
+      this.prisma,
+      {
+        paddyWarehouseIds: allSellerPaddyIds,
+        riceWarehouseIds: allSellerRiceIds,
+      },
+    );
+
+    const riceWarehouseDueByCustomer = riceSellers
+      .map((customer: any) => {
+        const customerId = String(customer.id);
+        const riceWarehouseEntries =
+          riceWarehousesByCustomer.get(customerId) ?? [];
+        const persistedEntries = (customer.ledger?.entries ?? []).map((entry: any) =>
+          this.serializeLedgerEntry(entry),
+        );
+        const warehouseCurrencyMap = this.buildWarehouseCurrencyMap(
+          [],
+          riceWarehouseEntries,
+        );
+        const currencyEnrichedPersisted = persistedEntries.map((entry) =>
+          this.enrichSellerEntryCurrency(entry, warehouseCurrencyMap),
+        );
+        const entries = this.mergeSellerEntriesWithWarehouseActivity(
+          currencyEnrichedPersisted,
+          [],
+          riceWarehouseEntries,
+          {
+            paddy: warehouseBasePaidMaps.paddy,
+            rice: warehouseBasePaidMaps.rice,
+          },
+        );
+        const summary = this.buildSellerSummary(entries);
+        const remainingAmount = sumOutstanding(summary, true);
+
+        return {
+          customerId,
+          customerName: customer.name?.trim() || 'Unknown seller',
+          remainingAmount: remainingAmount.toFixed(2),
+        };
+      })
+      .filter((row) => Number(row.remainingAmount) > 0)
+      .sort(
+        (left, right) =>
+          Number(right.remainingAmount) - Number(left.remainingAmount),
+      );
+
+    const paddyPurchaseDueByCustomer = paddySellers
+      .map((customer: any) => {
+        const persistedEntries = (customer.ledger?.entries ?? []).map((entry: any) =>
+          this.serializeLedgerEntry(entry),
+        );
+        const warehouseCurrencyMap = this.buildWarehouseCurrencyMap(
+          customer.enteringPaddies ?? [],
+          [],
+        );
+        const currencyEnrichedPersisted = persistedEntries.map((entry) =>
+          this.enrichSellerEntryCurrency(entry, warehouseCurrencyMap),
+        );
+        const entries = this.mergeSellerEntriesWithWarehouseActivity(
+          currencyEnrichedPersisted,
+          customer.enteringPaddies ?? [],
+          [],
+          {
+            paddy: warehouseBasePaidMaps.paddy,
+            rice: warehouseBasePaidMaps.rice,
+          },
+        );
+        const summary = this.buildSellerSummary(entries);
+        const remainingAmount = sumOutstanding(summary, true);
+
+        return {
+          customerId: String(customer.id),
+          customerName: customer.name?.trim() || 'Unknown seller',
+          remainingAmount: remainingAmount.toFixed(2),
+        };
+      })
+      .filter((row) => Number(row.remainingAmount) > 0)
+      .sort(
+        (left, right) =>
+          Number(right.remainingAmount) - Number(left.remainingAmount),
+      );
 
     return {
       seasonId: resolvedSeasonId,
       riceDueByFarmer,
-      buyerSalesDueByCustomer: mapMoneyRows(buyerBuckets),
-      riceWarehouseDueByCustomer: mapMoneyRows(riceWarehouseBuckets),
-      paddyPurchaseDueByCustomer: mapMoneyRows(paddyBuckets),
+      buyerSalesDueByCustomer,
+      riceWarehouseDueByCustomer,
+      paddyPurchaseDueByCustomer,
     };
   }
 
