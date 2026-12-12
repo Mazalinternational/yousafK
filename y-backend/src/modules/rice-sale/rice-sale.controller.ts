@@ -58,6 +58,19 @@ export class RiceSaleController {
     };
   }
 
+  @Get('summary-by-variety')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('rice_sales.read')
+  async getSummaryByVariety(@Query('seasonId') seasonId?: string) {
+    const summary = await this.riceSaleService.getSummaryByVariety(seasonId);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Rice sales by variety retrieved successfully',
+      data: summary,
+    };
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @RequirePermissions('rice_sales.read')

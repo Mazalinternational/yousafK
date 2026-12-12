@@ -92,6 +92,19 @@ export class StoreController {
     };
   }
 
+  @Get('variety-sales/summary-by-variety')
+  @RequirePermissions('stores.read')
+  async getVarietySalesSummaryByVariety(@Query('seasonId') seasonId?: string) {
+    const summary =
+      await this.storeVarietySaleService.getSummaryByVariety(seasonId);
+
+    return {
+      statusCode: HttpStatus.OK,
+      message: 'Store variety sales by variety retrieved successfully',
+      data: summary,
+    };
+  }
+
   @Get('variety-sales/:id')
   @RequirePermissions('stores.read')
   async findOneVarietySale(@Param('id') id: string) {

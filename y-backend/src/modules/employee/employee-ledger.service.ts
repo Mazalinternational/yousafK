@@ -321,13 +321,6 @@ export class EmployeeLedgerService {
 
     const entryType = entryTypeRaw;
 
-    if (
-      entryType === 'salary_payment' ||
-      entryType === 'salary_deduction'
-    ) {
-      this.assertEmployeeCanAccrueSalary(employee);
-    }
-
     const amount =
       dto.amount !== undefined
         ? this.parsePositiveDecimal(dto.amount, 'amount')
@@ -342,6 +335,16 @@ export class EmployeeLedgerService {
           ? this.requireDate(dto.salaryMonth, 'salaryMonth')
           : String(existing.salaryMonth).slice(0, 10),
     );
+
+    if (
+      entryType === 'salary_payment' ||
+      entryType === 'salary_deduction'
+    ) {
+      this.assertEmployeeCanSettleSalary(
+        employee,
+        salaryMonthToShamsiKey(salaryMonth),
+      );
+    }
     const notes =
       dto.notes !== undefined ? dto.notes?.trim() || null : existing.notes;
     const monthKey = salaryMonthToShamsiKey(salaryMonth);
@@ -648,7 +651,6 @@ export class EmployeeLedgerService {
   ) {
     const employee = await this.requireEmployee(employeeId);
     await this.seasonService.assertSeasonIsEditableById(employee.seasonId);
-    this.assertEmployeeCanAccrueSalary(employee);
     const ledger = await this.requireLedger(employee.id);
 
     const amount = this.parsePositiveDecimal(dto.amount, 'amount');
@@ -658,6 +660,7 @@ export class EmployeeLedgerService {
     );
     const notes = dto.notes?.trim() || null;
     const monthKey = salaryMonthToShamsiKey(salaryMonth);
+    this.assertEmployeeCanSettleSalary(employee, monthKey);
 
     const isAdvance =
       entryType === 'salary_payment' &&
@@ -1156,13 +1159,34 @@ export class EmployeeLedgerService {
     return revisions.get(String(employeeId)) ?? [];
   }
 
-  private assertEmployeeCanAccrueSalary(employee: {
-    status: string;
-    name: string;
-  }) {
-    if (employee.status?.trim().toLowerCase() === 'inactive') {
+  /**
+   * Active employees can settle any valid salary month.
+   * Inactive employees can still record final payments/deductions, but only for
+   * months on or before their employment end month (no new salary accrual).
+   */
+  private assertEmployeeCanSettleSalary(
+    employee: {
+      status: string;
+      name: string;
+      inactiveDate?: string | Date | null;
+      updatedAt?: string | Date | null;
+    },
+    salaryMonthKey: string,
+  ) {
+    if (employee.status?.trim().toLowerCase() !== 'inactive') {
+      return;
+    }
+
+    const accrualEndMonthKey = resolveAccrualEndMonthKey(
+      employee.status,
+      employee.inactiveDate ?? null,
+      new Date(),
+      employee.updatedAt ?? null,
+    );
+
+    if (compareShamsiMonthKeys(salaryMonthKey, accrualEndMonthKey) > 0) {
       throw new BadRequestException(
-        `Cannot add salary entries for inactive employee "${employee.name}"`,
+        `Cannot add salary entries for inactive employee "${employee.name}" after their last employment month (${accrualEndMonthKey})`,
       );
     }
   }

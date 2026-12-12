@@ -91,12 +91,32 @@ export type SeasonDuesSummary = {
 export type SeasonDuesFarmerRow = DuesFarmerRiceRow;
 export type SeasonDuesMoneyRow = DuesPartyMoneyRow;
 
+export type VarietySalesSummaryRow = {
+  variety: string;
+  storeType?: string;
+  saleCount: string;
+  billedKg: string;
+  invoiceAmount: string;
+};
+
+export type VarietySalesSummary = {
+  seasonId: string;
+  byVariety: VarietySalesSummaryRow[];
+  totals: {
+    saleCount: string;
+    billedKg: string;
+    invoiceAmount: string;
+  };
+};
+
 export type GeneralDashboardData = {
   enteringPaddy: EnteringPaddyDashboard | null;
   paddyWarehouse: PaddyDashboard | null;
   riceWarehouse: RiceDashboard | null;
   riceSalesCashSummary: CurrencyCashPaidSummary | null;
   storeCashSummary: CurrencyCashPaidSummary | null;
+  riceSalesByVariety: VarietySalesSummary | null;
+  storeSalesByVariety: VarietySalesSummary | null;
   jwaliCashSummary: CurrencyCashPaidSummary | null;
   expenseCashSummary: CurrencyCashPaidSummary | null;
   paddyCashSummary: CurrencyCashPaidSummary | null;
@@ -141,6 +161,8 @@ export function useGeneralDashboard() {
         riceWarehouse,
         riceSalesCashSummary,
         storeCashSummary,
+        riceSalesByVariety,
+        storeSalesByVariety,
         jwaliCashSummary,
         expenseCashSummary,
         paddyCashSummary,
@@ -168,9 +190,11 @@ export function useGeneralDashboard() {
       ] = await Promise.all([
         safeGetPayload<EnteringPaddyDashboard>("entering_paddy/dashboard"),
         safeGetPayload<PaddyDashboard>("campany_owned_paddy/dashboard"),
-        safeGetPayload<RiceDashboard>("rice_warehouse/dashboard"),
+        safeGetPayload<RiceDashboard>("rice_warehouse/dashboard", seasonParams),
         safeGetPayload<CurrencyCashPaidSummary>("rice_sales/cash-summary", seasonParams),
         safeGetPayload<CurrencyCashPaidSummary>("stores/variety-sales/cash-summary", seasonParams),
+        safeGetPayload<VarietySalesSummary>("rice_sales/summary-by-variety", seasonParams),
+        safeGetPayload<VarietySalesSummary>("stores/variety-sales/summary-by-variety", seasonParams),
         safeGetPayload<CurrencyCashPaidSummary>("jwali/payments/cash-summary", seasonParams),
         safeGetPayload<CurrencyCashPaidSummary>("expenses/cash-summary", seasonParams),
         safeGetPayload<CurrencyCashPaidSummary>("campany_owned_paddy/cash-summary", seasonParams),
@@ -222,6 +246,8 @@ export function useGeneralDashboard() {
         riceWarehouse,
         riceSalesCashSummary,
         storeCashSummary,
+        riceSalesByVariety,
+        storeSalesByVariety,
         jwaliCashSummary,
         expenseCashSummary,
         paddyCashSummary,

@@ -453,6 +453,95 @@ export class StoreVarietySaleService {
     return this.serializeSale(current);
   }
 
+  async getSummaryByVariety(seasonId?: string) {
+    const season = await this.seasonService.resolveSeasonForRead(seasonId);
+    const resolvedSeasonId = season.id;
+
+    const sales = await this.prisma.storeVarietySale.findMany({
+      where: { seasonId: resolvedSeasonId },
+      select: {
+        storeType: true,
+        variety: true,
+        soldWeightKg: true,
+        saleAmount: true,
+        loadingAmount: true,
+        riceBagsAmount: true,
+      },
+    });
+
+    type VarietyBucket = {
+      storeType: string;
+      variety: string;
+      saleCount: number;
+      billedKg: Prisma.Decimal;
+      invoiceAmount: Prisma.Decimal;
+    };
+
+    const buckets = new Map<string, VarietyBucket>();
+
+    for (const sale of sales) {
+      const variety = sale.variety?.trim() || '—';
+      const storeType = String(sale.storeType);
+      const key = `${storeType}::${variety}`;
+      const billedKg = new Prisma.Decimal(sale.soldWeightKg ?? 0);
+      const invoiceAmount = new Prisma.Decimal(sale.saleAmount ?? 0)
+        .plus(sale.loadingAmount ?? 0)
+        .plus(sale.riceBagsAmount ?? 0);
+
+      const existing = buckets.get(key);
+      if (!existing) {
+        buckets.set(key, {
+          storeType,
+          variety,
+          saleCount: 1,
+          billedKg,
+          invoiceAmount,
+        });
+        continue;
+      }
+
+      existing.saleCount += 1;
+      existing.billedKg = existing.billedKg.plus(billedKg);
+      existing.invoiceAmount = existing.invoiceAmount.plus(invoiceAmount);
+    }
+
+    const byVariety = [...buckets.values()]
+      .map((bucket) => ({
+        storeType: bucket.storeType,
+        variety: bucket.variety,
+        saleCount: String(bucket.saleCount),
+        billedKg: bucket.billedKg.toFixed(2),
+        invoiceAmount: bucket.invoiceAmount.toFixed(2),
+      }))
+      .sort(
+        (left, right) =>
+          Number(right.invoiceAmount) - Number(left.invoiceAmount),
+      );
+
+    const totals = byVariety.reduce(
+      (acc, row) => ({
+        saleCount: acc.saleCount + Number(row.saleCount),
+        billedKg: acc.billedKg.plus(row.billedKg),
+        invoiceAmount: acc.invoiceAmount.plus(row.invoiceAmount),
+      }),
+      {
+        saleCount: 0,
+        billedKg: new Prisma.Decimal(0),
+        invoiceAmount: new Prisma.Decimal(0),
+      },
+    );
+
+    return {
+      seasonId: resolvedSeasonId,
+      byVariety,
+      totals: {
+        saleCount: String(totals.saleCount),
+        billedKg: totals.billedKg.toFixed(2),
+        invoiceAmount: totals.invoiceAmount.toFixed(2),
+      },
+    };
+  }
+
   async getCashSalesSummary(seasonId?: string) {
     const season = await this.seasonService.resolveSeasonForRead(seasonId);
     const resolvedSeasonId = season.id;

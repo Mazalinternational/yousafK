@@ -692,9 +692,9 @@ export function EmployeeAccountPage() {
     return <StatusIndicator statusType="error" message={t("common:error_message")} />;
   }
 
-  const canEdit =
-    data.employee.season?.status === "ACTIVE" &&
-    data.employee.status === "active";
+  const seasonEditable = data.employee.season?.status === "ACTIVE";
+  const isEmployeeActive = data.employee.status === "active";
+  const canEdit = seasonEditable && isEmployeeActive;
   const employeeCreditBalance = Number(data.ledger.summary.employeeCreditBalance);
   const hasEmployeeCredit = employeeCreditBalance > 0;
   const currentShamsiMonthLabel =
@@ -713,6 +713,12 @@ export function EmployeeAccountPage() {
     data.ledger.summary.deductionsFromHire ?? data.ledger.summary.deductionsThisMonth;
   const paidFromHire =
     data.ledger.summary.paidFromHire ?? data.ledger.summary.paidThisMonth;
+  const remainingHireAmount = Number(remainingFromHire ?? 0);
+  // Inactive employees can still settle leftover balances without reactivating.
+  const canSettleSalary =
+    seasonEditable && (isEmployeeActive || remainingHireAmount > 0);
+  const canSettleCredit =
+    seasonEditable && (isEmployeeActive || hasEmployeeCredit) && hasEmployeeCredit;
 
   const summaryCards = [
     {
@@ -932,17 +938,21 @@ export function EmployeeAccountPage() {
               <Download className="me-2 h-4 w-4" />
               {activePdfAction === "download" ? t("common:preparing_pdf") : t("common:download")}
             </Button>
-            {canEdit ? (
+            {canSettleSalary || canSettleCredit || canEdit ? (
               <>
-                <Button onClick={() => setSalaryDialogMode("payment")}>
-                  <PlusIcon className="h-3.5 w-3.5" />
-                  {t("common:add_salary_payment")}
-                </Button>
-                <Button variant="outline" onClick={() => setSalaryDialogMode("deduction")}>
-                  <PlusIcon className="h-3.5 w-3.5" />
-                  {t("common:add_salary_deduction")}
-                </Button>
-                {hasEmployeeCredit ? (
+                {canSettleSalary ? (
+                  <Button onClick={() => setSalaryDialogMode("payment")}>
+                    <PlusIcon className="h-3.5 w-3.5" />
+                    {t("common:add_salary_payment")}
+                  </Button>
+                ) : null}
+                {canEdit ? (
+                  <Button variant="outline" onClick={() => setSalaryDialogMode("deduction")}>
+                    <PlusIcon className="h-3.5 w-3.5" />
+                    {t("common:add_salary_deduction")}
+                  </Button>
+                ) : null}
+                {canSettleCredit ? (
                   <Button variant="secondary" onClick={openCreditRepaymentDialog}>
                     <PlusIcon className="h-3.5 w-3.5" />
                     {t("common:add_employee_credit_repayment")}

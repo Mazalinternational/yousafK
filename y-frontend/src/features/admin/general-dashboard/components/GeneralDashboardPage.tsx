@@ -36,7 +36,11 @@ import { sectionVariants, staggerContainerVariants } from "@/lib/motion";
 import { dateFormatter } from "@/utils/dataFormatters";
 import { formatAvailableStockFromKg, formatWeightFromKg, stockValueClassName } from "@/utils/weightUnit";
 import { getDisplayLocale } from "@/utils/displayLocale";
-import { useGeneralDashboard, type SeasonDuesSummary } from "../hooks/useGeneralDashboard";
+import {
+  useGeneralDashboard,
+  type SeasonDuesSummary,
+  type VarietySalesSummaryRow,
+} from "../hooks/useGeneralDashboard";
 import { buildCurrencyCashFlowRows } from "../utils/buildCurrencyCashFlow";
 
 const DUES_PAGE_SIZE = 30;
@@ -67,6 +71,95 @@ function usePagedRows<T>(rows: T[], pageSize = DUES_PAGE_SIZE) {
       setCurrentPageSize(nextSize);
     },
   };
+}
+
+function VarietySoldTable({
+  title,
+  hint,
+  empty,
+  rows,
+  locale,
+  t,
+  showStoreType = false,
+  storeTypeLabel,
+  varietyLabel,
+  qtyLabel,
+  amountLabel,
+}: {
+  title: string;
+  hint: string;
+  empty: string;
+  rows: VarietySalesSummaryRow[];
+  locale: string;
+  t: (key: string) => string;
+  showStoreType?: boolean;
+  storeTypeLabel?: string;
+  varietyLabel: string;
+  qtyLabel: string;
+  amountLabel: string;
+}) {
+  const paging = usePagedRows(rows);
+
+  const storeTypeName = (storeType?: string) => {
+    if (!storeType) return "—";
+    const key = `common:${storeType}`;
+    const translated = t(key);
+    return translated === key ? storeType : translated;
+  };
+
+  return (
+    <Card className="w-full py-0 shadow-none">
+      <CardHeader className="gap-0.5 px-4 pb-0 pt-3">
+        <CardTitle className="text-sm">{title}</CardTitle>
+        <CardDescription className="text-[11px]">{hint}</CardDescription>
+      </CardHeader>
+      <CardContent className="w-full px-4 pb-4 pt-2">
+        {rows.length === 0 ? (
+          <p className="py-5 text-center text-xs text-muted-foreground">{empty}</p>
+        ) : (
+          <>
+            <div className="w-full overflow-x-auto">
+              <Table className="w-full">
+                <TableHeader>
+                  <TableRow className="bg-muted/40 hover:bg-muted/40">
+                    {showStoreType ? <TableHead>{storeTypeLabel}</TableHead> : null}
+                    <TableHead>{varietyLabel}</TableHead>
+                    <TableHead className="text-right">{qtyLabel}</TableHead>
+                    <TableHead className="text-right">{amountLabel}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paging.pagedRows.map((row) => (
+                    <TableRow key={`${row.storeType ?? "rice"}-${row.variety}`}>
+                      {showStoreType ? (
+                        <TableCell className="text-muted-foreground">
+                          {storeTypeName(row.storeType)}
+                        </TableCell>
+                      ) : null}
+                      <TableCell className="font-medium">{row.variety}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatWeightFromKg(Number(row.billedKg), t)}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums">
+                        {formatAmount(row.invoiceAmount, locale)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <SimpleTablePagination
+              pageNumber={paging.pageNumber}
+              pageSize={paging.pageSize}
+              totalCount={paging.totalCount}
+              onChange={paging.onChange}
+              pageSizeOptions={[30, 50, 100]}
+            />
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
 
 function MoneyDueTable({
@@ -724,6 +817,87 @@ export function GeneralDashboardPage() {
             </div>
           </motion.section>
         ) : null}
+
+        <motion.section variants={sectionVariants} className="w-full space-y-3">
+          <div className="w-full">
+            <h3 className="text-sm font-semibold">
+              {t("common:general_dashboard_sold_by_variety_title")}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {t("common:general_dashboard_sold_by_variety_description")}
+            </p>
+          </div>
+
+          <Card className="w-full py-0 shadow-none">
+            <CardContent className="grid w-full gap-2 px-3 py-3 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="rounded-md border px-3 py-2">
+                <p className="text-[11px] text-muted-foreground">
+                  {t("common:general_dashboard_sold_rice_qty")}
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                  {formatWeightFromKg(
+                    Number(data.riceSalesByVariety?.totals.billedKg ?? 0),
+                    t,
+                  )}
+                </p>
+              </div>
+              <div className="rounded-md border px-3 py-2">
+                <p className="text-[11px] text-muted-foreground">
+                  {t("common:general_dashboard_sold_rice_amount")}
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                  {formatAmount(data.riceSalesByVariety?.totals.invoiceAmount, locale)}
+                </p>
+              </div>
+              <div className="rounded-md border px-3 py-2">
+                <p className="text-[11px] text-muted-foreground">
+                  {t("common:general_dashboard_sold_store_qty")}
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                  {formatWeightFromKg(
+                    Number(data.storeSalesByVariety?.totals.billedKg ?? 0),
+                    t,
+                  )}
+                </p>
+              </div>
+              <div className="rounded-md border px-3 py-2">
+                <p className="text-[11px] text-muted-foreground">
+                  {t("common:general_dashboard_sold_store_amount")}
+                </p>
+                <p className="mt-1 text-lg font-semibold tabular-nums leading-tight">
+                  {formatAmount(data.storeSalesByVariety?.totals.invoiceAmount, locale)}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="flex w-full flex-col gap-3">
+            <VarietySoldTable
+              title={t("common:general_dashboard_sold_rice_by_variety")}
+              hint={t("common:general_dashboard_sold_rice_by_variety_hint")}
+              empty={t("common:general_dashboard_sold_rice_by_variety_empty")}
+              rows={data.riceSalesByVariety?.byVariety ?? []}
+              locale={locale}
+              t={t}
+              varietyLabel={t("common:variety")}
+              qtyLabel={t("common:general_dashboard_sold_qty")}
+              amountLabel={t("common:general_dashboard_sold_amount")}
+            />
+            <VarietySoldTable
+              title={t("common:general_dashboard_sold_store_by_variety")}
+              hint={t("common:general_dashboard_sold_store_by_variety_hint")}
+              empty={t("common:general_dashboard_sold_store_by_variety_empty")}
+              rows={data.storeSalesByVariety?.byVariety ?? []}
+              locale={locale}
+              t={t}
+              showStoreType
+              storeTypeLabel={t("common:store_type")}
+              varietyLabel={t("common:variety")}
+              qtyLabel={t("common:general_dashboard_sold_qty")}
+              amountLabel={t("common:general_dashboard_sold_amount")}
+            />
+          </div>
+        </motion.section>
 
         <motion.section variants={sectionVariants} className="w-full space-y-3">
           <div className="w-full">
