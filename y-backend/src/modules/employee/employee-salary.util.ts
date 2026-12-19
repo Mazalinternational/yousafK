@@ -217,8 +217,13 @@ export function calculatePayableForShamsiMonth(
 export function calculateOutstandingPayable(
   grossPayable: Prisma.Decimal,
   paidAmount: Prisma.Decimal,
+  creditRepaid: Prisma.Decimal = new Prisma.Decimal(0),
 ) {
-  return Prisma.Decimal.max(grossPayable.minus(paidAmount), 0);
+  // Credit repayments restore remaining salary after an employee clears an overpayment.
+  return Prisma.Decimal.max(
+    grossPayable.minus(paidAmount).plus(creditRepaid),
+    0,
+  );
 }
 
 export function resolvePaymentStatus(

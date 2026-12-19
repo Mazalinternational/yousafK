@@ -1019,6 +1019,7 @@ export class EmployeeLedgerService {
     const remainingFromHire = calculateOutstandingPayable(
       totalPayableFromHire,
       totalPaidFromHire,
+      totalCreditRepaid,
     );
     const employeeCreditBalance = Prisma.Decimal.max(
       totalPaidAllMonths.minus(totalPayableAllMonths).minus(totalCreditRepaid),

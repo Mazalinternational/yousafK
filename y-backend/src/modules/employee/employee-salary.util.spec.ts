@@ -1,6 +1,9 @@
 import { Prisma } from '@prisma/client';
 import { shamsiToGregorian } from '../../common/shamsi-calendar.js';
-import { calculatePayableForShamsiMonth } from './employee-salary.util.js';
+import {
+  calculateOutstandingPayable,
+  calculatePayableForShamsiMonth,
+} from './employee-salary.util.js';
 
 describe('calculatePayableForShamsiMonth salary revisions', () => {
   const joinDate = shamsiToGregorian(1405, 1, 1);
@@ -111,5 +114,26 @@ describe('calculatePayableForShamsiMonth salary revisions', () => {
 
     expect(broken.baseSalary.toFixed(2)).toBe(expectedBroken.toFixed(2));
     expect(broken.baseSalary.toFixed(2)).not.toBe('12000.00');
+  });
+});
+
+describe('calculateOutstandingPayable credit repayments', () => {
+  it('keeps remaining at zero while an overpayment is still outstanding', () => {
+    const remaining = calculateOutstandingPayable(
+      new Prisma.Decimal('390500'),
+      new Prisma.Decimal('573726.77'),
+    );
+
+    expect(remaining.toFixed(2)).toBe('0.00');
+  });
+
+  it('restores remaining salary after the employee clears the overpayment', () => {
+    const remaining = calculateOutstandingPayable(
+      new Prisma.Decimal('390500'),
+      new Prisma.Decimal('573726.77'),
+      new Prisma.Decimal('185226'),
+    );
+
+    expect(remaining.toFixed(2)).toBe('1999.23');
   });
 });
