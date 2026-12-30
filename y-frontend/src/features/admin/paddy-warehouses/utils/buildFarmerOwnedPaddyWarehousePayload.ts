@@ -9,6 +9,7 @@ export function buildFarmerOwnedPaddyWarehousePayload(
 ) {
   const enteringPaddyId = values.enteringPaddyId?.trim() || "";
   const payload: Record<string, unknown> = {
+    billNo: values.billNo.trim(),
     riceVariety: values.riceVariety,
     riceQuantity: values.riceQuantity,
     unit: values.unit,
@@ -23,10 +24,7 @@ export function buildFarmerOwnedPaddyWarehousePayload(
     payload.receivedDate = values.receivedDate;
   }
 
-  const notes = values.notes?.trim();
-  if (notes) {
-    payload.notes = notes;
-  }
+  payload.notes = values.notes?.trim() || "";
 
   return payload;
 }

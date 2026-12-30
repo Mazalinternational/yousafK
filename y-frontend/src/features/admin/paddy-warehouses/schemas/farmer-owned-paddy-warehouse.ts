@@ -56,7 +56,7 @@ export const createFarmerOwnedPaddyWarehouseFormSchema = (t: TFunction) =>
   z
     .object({
       enteringPaddyId: z.string().trim().optional().or(z.literal("")),
-      billNo: z.string().trim().optional().or(z.literal("")),
+      billNo: z.string().trim().min(1, { message: t("common:expense_validation_required") }),
       enteringBillNo: z.string().trim().optional().or(z.literal("")),
       paddyVariety: z.string().trim().min(1, { message: t("common:expense_validation_required") }),
       paddyQuantity: createPositiveDecimalField(t),
@@ -92,7 +92,7 @@ export const createFarmerOwnedPaddyWarehouseFormSchema = (t: TFunction) =>
 export const FarmerOwnedPaddyWarehouseFormSchema = z
   .object({
     enteringPaddyId: z.string().trim().optional().or(z.literal("")),
-    billNo: z.string().trim().optional().or(z.literal("")),
+    billNo: z.string().trim().min(1),
     enteringBillNo: z.string().trim().optional().or(z.literal("")),
     paddyVariety: z.string().trim().min(1),
     paddyQuantity: z

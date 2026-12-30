@@ -9,6 +9,7 @@ import type { PaddyWarehouseFormValues } from "../schemas/paddy-warehouse";
 export function buildCompanyPaddyWarehousePayload(values: PaddyWarehouseFormValues) {
   const enteringPaddyId = values.enteringPaddyId?.trim() || "";
   const payload: Record<string, unknown> = {
+    billNo: values.billNo.trim(),
     rate: values.rate,
     paymentType: values.paymentType,
     paymentChannel: values.paymentChannel,
@@ -35,10 +36,7 @@ export function buildCompanyPaddyWarehousePayload(values: PaddyWarehouseFormValu
     payload.sarafLedgerCurrencyId = values.sarafLedgerCurrencyId.trim();
   }
 
-  const notes = values.notes?.trim();
-  if (notes) {
-    payload.notes = notes;
-  }
+  payload.notes = values.notes?.trim() || "";
 
   return payload;
 }

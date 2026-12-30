@@ -1,5 +1,7 @@
 export class UpdateFarmerOwnedPaddyWarehouseDto {
   enteringPaddyId?: string;
+  /** Entered by the user; must be unique within the record's season. */
+  billNo?: string;
   paddyVariety?: string;
   paddyQuantity?: string | number;
   riceVariety?: string;

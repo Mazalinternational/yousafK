@@ -88,7 +88,7 @@ export const createPaddyWarehouseFormSchema = (t: TFunction) =>
   z
     .object({
       enteringPaddyId: z.string().trim().optional().or(z.literal("")),
-      billNo: z.string().trim().optional().or(z.literal("")),
+      billNo: z.string().trim().min(1, { message: t("common:expense_validation_required") }),
       enteringBillNo: z.string().trim().optional().or(z.literal("")),
       variety: z.string().trim().min(1, { message: t("common:expense_validation_required") }),
       quantity: createNonNegativeDecimalField(t),
@@ -153,7 +153,7 @@ export const createPaddyWarehouseFormSchema = (t: TFunction) =>
 export const PaddyWarehouseFormSchema = z
   .object({
     enteringPaddyId: z.string().trim().optional().or(z.literal("")),
-    billNo: z.string().trim().optional().or(z.literal("")),
+    billNo: z.string().trim().min(1),
     enteringBillNo: z.string().trim().optional().or(z.literal("")),
     variety: z.string().trim().min(1),
     quantity: z

@@ -42,8 +42,6 @@ export function FarmerOwnedPaddyWarehouseForm({
     isLoading: riceVarietiesLoading,
     isEmpty: noRiceVarieties,
   } = useVarietySelectOptions("RICE");
-  const generatedBillPreview = defaultValues?.billNo
-    || `${activeSeason?.code?.trim().toUpperCase() || "SEASON"}-FPW-*`;
   const { data: enteringPaddies } = useEnteringPaddies({
     pageNumber: 1,
     pageSize: 1000,
@@ -171,9 +169,10 @@ export function FarmerOwnedPaddyWarehouseForm({
           <InputField
             name="billNo"
             label={t("common:warehouse_bill_no")}
+            placeholder={t("common:enter", { name: t("common:warehouse_bill_no") })}
             control={form.control as any}
-            disabled
-            placeholder={generatedBillPreview}
+            required
+            characterRestriction="none"
           />
 
           <InputField

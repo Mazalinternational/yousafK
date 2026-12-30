@@ -26,6 +26,11 @@ export function getFarmerOwnedPaddyWarehouseColumns(
       header: t("common:entering_bill_no"),
     },
     {
+      accessorKey: "notes",
+      header: t("common:notes"),
+      cell: ({ row }) => row.original.notes?.trim() || "—",
+    },
+    {
       accessorKey: "paddyVariety",
       header: t("common:paddy_variety"),
     },

@@ -75,8 +75,6 @@ export function PaddyWarehouseForm({
     value: c.id,
     label: `${c.code} — ${c.name}`,
   }));
-  const generatedBillPreview = defaultValues?.billNo
-    || `${activeSeason?.code?.trim().toUpperCase() || "SEASON"}-CPW-*`;
   const { data: enteringPaddies } = useEnteringPaddies({
     pageNumber: 1,
     pageSize: 1000,
@@ -238,9 +236,10 @@ export function PaddyWarehouseForm({
           <InputField
             name="billNo"
             label={t("common:warehouse_bill_no")}
+            placeholder={t("common:enter", { name: t("common:warehouse_bill_no") })}
             control={form.control}
-            disabled
-            placeholder={generatedBillPreview}
+            required
+            characterRestriction="none"
           />
 
           <InputField

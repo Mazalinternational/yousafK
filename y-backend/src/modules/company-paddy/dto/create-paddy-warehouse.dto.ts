@@ -1,6 +1,7 @@
 export class CreatePaddyWarehouseDto {
   enteringPaddyId?: string;
-  billNo?: string;
+  /** Entered by the user; must be unique within the active season. */
+  billNo: string;
   variety: string;
   quantity: string | number;
   unit: string;

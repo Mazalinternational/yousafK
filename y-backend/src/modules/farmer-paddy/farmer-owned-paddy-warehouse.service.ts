@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -82,10 +83,8 @@ export class FarmerOwnedPaddyWarehouseService {
       seasonId: activeSeason.id,
       enteringPaddyId: createDto.enteringPaddyId,
     });
-    const billNo = await this.generateBillNo(
-      activeSeason.id,
-      activeSeason.code,
-    );
+    const billNo = this.normalizeBillNo(createDto.billNo);
+    await this.assertBillNoAvailable(activeSeason.id, billNo);
 
     const payload = await this.resolvePayload({
       values: createDto,
@@ -150,6 +149,8 @@ export class FarmerOwnedPaddyWarehouseService {
       filters.sortByAction || filters.sortDirection || 'desc';
     const allowedSortFields = [
       'receivedDate',
+      'billNo',
+      'notes',
       'ownerName',
       'paddyVariety',
       'riceVariety',
@@ -233,6 +234,16 @@ export class FarmerOwnedPaddyWarehouseService {
     const current = await this.findOne(id);
     await this.seasonService.assertSeasonIsEditableById(current.seasonId);
 
+    const billNo =
+      updateDto.billNo !== undefined
+        ? this.normalizeBillNo(updateDto.billNo)
+        : current.billNo;
+    await this.assertBillNoAvailable(
+      current.seasonId,
+      billNo,
+      this.parseId(id),
+    );
+
     const payload = await this.resolvePayload({
       values: {
         paddyVariety: current.enteringPaddyId
@@ -264,7 +275,7 @@ export class FarmerOwnedPaddyWarehouseService {
       const row = await tx.farmerOwnedPaddyWarehouse.update({
         where: { id: this.parseId(id) },
         data: {
-          billNo: current.billNo,
+          billNo,
           ...payload,
         },
         select: farmerOwnedPaddyWarehouseSelect,
@@ -474,35 +485,35 @@ export class FarmerOwnedPaddyWarehouseService {
     }
   }
 
-  private async generateBillNo(
-    seasonId: string,
-    seasonCode: string | null | undefined,
-  ) {
-    const normalizedSeasonCode = seasonCode?.trim();
+  private normalizeBillNo(value: string | undefined | null) {
+    const billNo = value?.trim();
 
-    if (!normalizedSeasonCode) {
-      throw new BadRequestException(
-        'Active season must have a code before farmer-owned paddy can be recorded',
-      );
+    if (!billNo) {
+      throw new BadRequestException('Bill number is required');
     }
 
-    const prefix = `${normalizedSeasonCode.toUpperCase()}-FPW-`;
-    const lastEntry = await this.farmerOwnedPaddyWarehouseModel.findFirst({
+    return billNo;
+  }
+
+  private async assertBillNoAvailable(
+    seasonId: string,
+    billNo: string,
+    excludeId?: bigint,
+  ) {
+    const existing = await this.farmerOwnedPaddyWarehouseModel.findFirst({
       where: {
         seasonId,
-        billNo: {
-          startsWith: prefix,
-        },
+        billNo: { equals: billNo, mode: 'insensitive' },
+        ...(excludeId != null ? { id: { not: excludeId } } : {}),
       },
-      orderBy: { createdAt: 'desc' },
-      select: { billNo: true },
+      select: { id: true },
     });
 
-    const nextNumber = lastEntry?.billNo?.startsWith(prefix)
-      ? Number(lastEntry.billNo.slice(prefix.length)) + 1
-      : 1;
-
-    return `${prefix}${nextNumber}`;
+    if (existing) {
+      throw new ConflictException(
+        `Bill number "${billNo}" is already used for this season`,
+      );
+    }
   }
 
   private serializeFarmerOwnedPaddyWarehouse(farmerOwnedPaddyWarehouse: any) {
