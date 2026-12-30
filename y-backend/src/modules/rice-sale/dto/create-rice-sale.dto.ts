@@ -1,4 +1,6 @@
 export class CreateRiceSaleDto {
+  /** Entered by the user; must be unique within the active season. */
+  billNo: string;
   buyerCustomerId: string;
   riceVariety: string;
   quantity: string | number;

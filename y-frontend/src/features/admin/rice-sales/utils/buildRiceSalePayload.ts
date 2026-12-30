@@ -2,6 +2,7 @@ import type { RiceSaleFormValues } from "../schemas/rice-sale";
 
 export function buildRiceSalePayload(values: RiceSaleFormValues) {
   const payload: Record<string, unknown> = {
+    billNo: values.billNo.trim(),
     buyerCustomerId: values.buyerCustomerId,
     riceVariety: values.riceVariety,
     quantity: values.quantity,

@@ -73,6 +73,11 @@ export function getRiceSaleColumns(t: TFunction): ColumnDef<RiceSale>[] {
       cell: ({ row }) => dateFormatter(row.original.saleDate),
     },
     {
+      accessorKey: "notes",
+      header: t("common:notes"),
+      cell: ({ row }) => row.original.notes?.trim() || "—",
+    },
+    {
       accessorKey: "seasonName",
       header: t("common:season"),
     },

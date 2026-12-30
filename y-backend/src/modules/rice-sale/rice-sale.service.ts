@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -139,57 +140,60 @@ export class RiceSaleService {
       seasonId: activeSeason.id,
     });
 
-    const billNo = await this.generateBillNo(
-      activeSeason.id,
-      activeSeason.code,
-    );
+    const billNo = this.normalizeBillNo(createDto.billNo);
+    await this.assertBillNoAvailable(activeSeason.id, billNo);
 
-    const created = await this.prisma.$transaction(async (tx) => {
-      const sale = await tx.riceSale.create({
-        data: {
-          billNo,
-          buyerCustomerId: prepared.buyer.id,
-          riceVariety: prepared.riceVariety,
-          quantity: prepared.quantity,
-          unit: prepared.unit,
-          fromStockWeightKg: prepared.fromStockWeightKg,
-          oversoldWeightKg: prepared.oversoldWeightKg,
+    try {
+      const created = await this.prisma.$transaction(async (tx) => {
+        const sale = await tx.riceSale.create({
+          data: {
+            billNo,
+            buyerCustomerId: prepared.buyer.id,
+            riceVariety: prepared.riceVariety,
+            quantity: prepared.quantity,
+            unit: prepared.unit,
+            fromStockWeightKg: prepared.fromStockWeightKg,
+            oversoldWeightKg: prepared.oversoldWeightKg,
+            saleDate: prepared.saleDate,
+            totalAmount: prepared.riceAmount,
+            loadingAmount: prepared.loadingAmount,
+            loadingPaymentChannel: prepared.loadingPaymentChannel,
+            loadingSarafId: prepared.loadingSettlement?.sarafId ?? null,
+            loadingCurrencyId: prepared.loadingSettlement?.currencyId ?? null,
+            riceBagsAmount: prepared.riceBagsAmount,
+            bagsPaymentChannel: prepared.bagsPaymentChannel,
+            bagsSarafId: prepared.bagsSettlement?.sarafId ?? null,
+            bagsCurrencyId: prepared.bagsSettlement?.currencyId ?? null,
+            paymentType: prepared.payment.paymentType,
+            paidAmount: prepared.payment.paidAmount,
+            remainingAmount: prepared.payment.remainingAmount,
+            paidInCash: prepared.paidInCash,
+            paymentChannel: prepared.paymentChannel,
+            sarafId: prepared.riceSettlement.sarafId,
+            sarafLedgerCurrencyId: prepared.riceSettlement.currencyId,
+            notes: createDto.notes?.trim() || null,
+            seasonId: activeSeason.id,
+            seasonName: activeSeason.name,
+          },
+          select: riceSaleSelect,
+        });
+
+        await this.applySaleSettlements(tx, {
+          sale,
           saleDate: prepared.saleDate,
-          totalAmount: prepared.riceAmount,
-          loadingAmount: prepared.loadingAmount,
-          loadingPaymentChannel: prepared.loadingPaymentChannel,
-          loadingSarafId: prepared.loadingSettlement?.sarafId ?? null,
-          loadingCurrencyId: prepared.loadingSettlement?.currencyId ?? null,
-          riceBagsAmount: prepared.riceBagsAmount,
-          bagsPaymentChannel: prepared.bagsPaymentChannel,
-          bagsSarafId: prepared.bagsSettlement?.sarafId ?? null,
-          bagsCurrencyId: prepared.bagsSettlement?.currencyId ?? null,
-          paymentType: prepared.payment.paymentType,
-          paidAmount: prepared.payment.paidAmount,
-          remainingAmount: prepared.payment.remainingAmount,
-          paidInCash: prepared.paidInCash,
-          paymentChannel: prepared.paymentChannel,
-          sarafId: prepared.riceSettlement.sarafId,
-          sarafLedgerCurrencyId: prepared.riceSettlement.currencyId,
-          notes: createDto.notes?.trim() || null,
           seasonId: activeSeason.id,
           seasonName: activeSeason.name,
-        },
-        select: riceSaleSelect,
+          prepared,
+        });
+
+        return sale;
       });
 
-      await this.applySaleSettlements(tx, {
-        sale,
-        saleDate: prepared.saleDate,
-        seasonId: activeSeason.id,
-        seasonName: activeSeason.name,
-        prepared,
-      });
-
-      return sale;
-    });
-
-    return this.serializeRiceSale(created);
+      return this.serializeRiceSale(created);
+    } catch (error) {
+      this.rethrowBillNoConflict(error, billNo);
+      throw error;
+    }
   }
 
   async findOne(id: string) {
@@ -229,52 +233,61 @@ export class RiceSaleService {
       excludeRiceSaleId: id,
     });
 
-    const updated = await this.prisma.$transaction(async (tx) => {
-      await this.clearLinkedSettlements(tx, saleId);
+    const billNo = this.normalizeBillNo(updateDto.billNo);
+    await this.assertBillNoAvailable(current.seasonId, billNo, saleId);
 
-      const sale = await tx.riceSale.update({
-        where: { id: saleId },
-        data: {
-          buyerCustomerId: prepared.buyer.id,
-          riceVariety: prepared.riceVariety,
-          quantity: prepared.quantity,
-          unit: prepared.unit,
-          fromStockWeightKg: prepared.fromStockWeightKg,
-          oversoldWeightKg: prepared.oversoldWeightKg,
+    try {
+      const updated = await this.prisma.$transaction(async (tx) => {
+        await this.clearLinkedSettlements(tx, saleId);
+
+        const sale = await tx.riceSale.update({
+          where: { id: saleId },
+          data: {
+            billNo,
+            buyerCustomerId: prepared.buyer.id,
+            riceVariety: prepared.riceVariety,
+            quantity: prepared.quantity,
+            unit: prepared.unit,
+            fromStockWeightKg: prepared.fromStockWeightKg,
+            oversoldWeightKg: prepared.oversoldWeightKg,
+            saleDate: prepared.saleDate,
+            totalAmount: prepared.riceAmount,
+            loadingAmount: prepared.loadingAmount,
+            loadingPaymentChannel: prepared.loadingPaymentChannel,
+            loadingSarafId: prepared.loadingSettlement?.sarafId ?? null,
+            loadingCurrencyId: prepared.loadingSettlement?.currencyId ?? null,
+            riceBagsAmount: prepared.riceBagsAmount,
+            bagsPaymentChannel: prepared.bagsPaymentChannel,
+            bagsSarafId: prepared.bagsSettlement?.sarafId ?? null,
+            bagsCurrencyId: prepared.bagsSettlement?.currencyId ?? null,
+            paymentType: prepared.payment.paymentType,
+            paidAmount: prepared.payment.paidAmount,
+            remainingAmount: prepared.payment.remainingAmount,
+            paidInCash: prepared.paidInCash,
+            paymentChannel: prepared.paymentChannel,
+            sarafId: prepared.riceSettlement.sarafId,
+            sarafLedgerCurrencyId: prepared.riceSettlement.currencyId,
+            notes: updateDto.notes?.trim() || null,
+          },
+          select: riceSaleSelect,
+        });
+
+        await this.applySaleSettlements(tx, {
+          sale,
           saleDate: prepared.saleDate,
-          totalAmount: prepared.riceAmount,
-          loadingAmount: prepared.loadingAmount,
-          loadingPaymentChannel: prepared.loadingPaymentChannel,
-          loadingSarafId: prepared.loadingSettlement?.sarafId ?? null,
-          loadingCurrencyId: prepared.loadingSettlement?.currencyId ?? null,
-          riceBagsAmount: prepared.riceBagsAmount,
-          bagsPaymentChannel: prepared.bagsPaymentChannel,
-          bagsSarafId: prepared.bagsSettlement?.sarafId ?? null,
-          bagsCurrencyId: prepared.bagsSettlement?.currencyId ?? null,
-          paymentType: prepared.payment.paymentType,
-          paidAmount: prepared.payment.paidAmount,
-          remainingAmount: prepared.payment.remainingAmount,
-          paidInCash: prepared.paidInCash,
-          paymentChannel: prepared.paymentChannel,
-          sarafId: prepared.riceSettlement.sarafId,
-          sarafLedgerCurrencyId: prepared.riceSettlement.currencyId,
-          notes: updateDto.notes?.trim() || null,
-        },
-        select: riceSaleSelect,
+          seasonId: current.seasonId,
+          seasonName: current.seasonName,
+          prepared,
+        });
+
+        return sale;
       });
 
-      await this.applySaleSettlements(tx, {
-        sale,
-        saleDate: prepared.saleDate,
-        seasonId: current.seasonId,
-        seasonName: current.seasonName,
-        prepared,
-      });
-
-      return sale;
-    });
-
-    return this.serializeRiceSale(updated);
+      return this.serializeRiceSale(updated);
+    } catch (error) {
+      this.rethrowBillNoConflict(error, billNo);
+      throw error;
+    }
   }
 
   async remove(id: string) {
@@ -473,6 +486,7 @@ export class RiceSaleService {
       'paidAmount',
       'remainingAmount',
       'paymentChannel',
+      'notes',
       'seasonName',
       'createdAt',
       'updatedAt',
@@ -1229,35 +1243,46 @@ export class RiceSaleService {
     }
   }
 
-  private async generateBillNo(
-    seasonId: string,
-    seasonCode: string | null | undefined,
-  ) {
-    const normalizedSeasonCode = seasonCode?.trim();
+  private normalizeBillNo(value: string | undefined | null) {
+    const billNo = value?.trim();
 
-    if (!normalizedSeasonCode) {
-      throw new BadRequestException(
-        'Active season must have a code before rice sales can be recorded',
-      );
+    if (!billNo) {
+      throw new BadRequestException('Bill number is required');
     }
 
-    const prefix = `${normalizedSeasonCode.toUpperCase()}-RS-`;
-    const lastEntry = await this.riceSaleModel.findFirst({
+    return billNo;
+  }
+
+  private async assertBillNoAvailable(
+    seasonId: string,
+    billNo: string,
+    excludeId?: bigint,
+  ) {
+    const existing = await this.riceSaleModel.findFirst({
       where: {
         seasonId,
-        billNo: {
-          startsWith: prefix,
-        },
+        billNo: { equals: billNo, mode: 'insensitive' },
+        ...(excludeId != null ? { id: { not: excludeId } } : {}),
       },
-      orderBy: { createdAt: 'desc' },
-      select: { billNo: true },
+      select: { id: true },
     });
 
-    const nextNumber = lastEntry?.billNo?.startsWith(prefix)
-      ? Number(lastEntry.billNo.slice(prefix.length)) + 1
-      : 1;
+    if (existing) {
+      throw new ConflictException(
+        `Bill number "${billNo}" is already used for this season`,
+      );
+    }
+  }
 
-    return `${prefix}${nextNumber}`;
+  private rethrowBillNoConflict(error: unknown, billNo: string) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictException(
+        `Bill number "${billNo}" is already used for this season`,
+      );
+    }
   }
 
   private serializeRiceSale(sale: any) {

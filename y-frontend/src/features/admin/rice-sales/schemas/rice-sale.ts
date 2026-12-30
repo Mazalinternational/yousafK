@@ -109,6 +109,7 @@ function invoiceTotalFromValues(values: {
 
 export const RiceSaleFormSchema = z
   .object({
+    billNo: z.string().trim().min(1, "Bill number is required"),
     buyerCustomerId: z.string().min(1),
     riceVariety: z.string().min(1),
     quantity: decimalField.refine((value) => Number(value) > 0, "Must be greater than 0"),

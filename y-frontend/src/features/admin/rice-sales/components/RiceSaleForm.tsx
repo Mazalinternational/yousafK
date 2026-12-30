@@ -42,6 +42,7 @@ function saleToFormValues(sale: RiceSale): RiceSaleFormValues {
     quantity > 0 && totalAmount > 0 ? (totalAmount / quantity).toFixed(2) : "";
 
   return {
+    billNo: sale.billNo,
     buyerCustomerId: sale.buyerCustomerId,
     riceVariety: sale.riceVariety,
     quantity: sale.quantity,
@@ -180,6 +181,7 @@ export function RiceSaleForm({
   const form = useForm<RiceSaleFormValues>({
     resolver: zodResolver(RiceSaleFormSchema) as Resolver<RiceSaleFormValues>,
     defaultValues: {
+      billNo: "",
       buyerCustomerId: "",
       riceVariety: "",
       quantity: "",
@@ -315,13 +317,13 @@ export function RiceSaleForm({
 
         <FormSection title={t("common:rice_sale_section_details")}>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <DynamicLocalSelect
-              name="buyerCustomerId"
-              label={t("common:buyer")}
+            <InputField
+              name="billNo"
+              label={t("common:bill_no")}
+              placeholder={t("common:enter", { name: t("common:bill_no") })}
               control={form.control}
               required
-              options={buyerOptions}
-              placeholder={t("common:select", { name: t("common:buyer") })}
+              characterRestriction="none"
             />
 
             <DatePickerField
@@ -329,6 +331,15 @@ export function RiceSaleForm({
               label={t("common:date")}
               control={form.control}
               required
+            />
+
+            <DynamicLocalSelect
+              name="buyerCustomerId"
+              label={t("common:buyer")}
+              control={form.control}
+              required
+              options={buyerOptions}
+              placeholder={t("common:select", { name: t("common:buyer") })}
             />
 
             <div className="md:col-span-2">
